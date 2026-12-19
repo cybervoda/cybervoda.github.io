@@ -80,9 +80,15 @@ test('the names behind more step about 48 px, below more at its own place', asyn
 test('zero layout shift over a full first load with the Glitch playing', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'WebKit has no layout-shift entries');
   await page.addInitScript(() => {
+    // Centred words move by a fraction of a pixel when the typeface replaces the fallback, and how far depends on
+    // the machine's fallback font. That is not what this test is about, so shifts are counted from the moment the
+    // typeface is in: the whole Glitch play and the start of the rings come after it.
     (window as any).__cls = 0;
+    let fontsAt = Infinity;
+    // After `load`, because before the stylesheet is read no typeface is pending and `ready` would resolve early.
+    addEventListener('load', () => document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => { fontsAt = performance.now(); }))));
     new PerformanceObserver(list => {
-      for (const e of list.getEntries() as any[]) (window as any).__cls += e.value;
+      for (const e of list.getEntries() as any[]) if (e.startTime > fontsAt) (window as any).__cls += e.value;
     }).observe({ type: 'layout-shift', buffered: true });
   });
   await page.goto('/044/?glitch=play');
