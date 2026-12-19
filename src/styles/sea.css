@@ -1,0 +1,122 @@
+/* The world: night sky, the banner's sea at the horizon, drawn water below. Colours come from theme.css. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--water-night);
+  color: var(--text);
+  font-family: var(--font);
+  font-weight: 500;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color-scheme: dark;
+  scrollbar-color: var(--text-dim) var(--water-night);
+}
+
+body {
+  /* The waterline (--waterline) is set by each page to where its cover meets the water. */
+  position: relative;
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow-x: clip;
+  display: flex;
+  flex-direction: column;
+}
+
+::selection {
+  background: var(--selection);
+  color: var(--text);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+/* Sky band: from the top of the page down to the waterline. */
+.world-sky {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: var(--waterline, 330px);
+  background: var(--sky);
+  overflow: hidden;
+  z-index: 0;
+}
+
+/* The banner's sea, bottom-aligned on the waterline, at the scale the sketch uses (800 source rows = 355 px). */
+.world-sky-art {
+  position: absolute;
+  inset: 0;
+  background: var(--sea-image-sm) center bottom / auto 355px no-repeat;
+}
+
+/* Wider screens get the wider cut. Only its clean centre shows: fully within 170 px of the middle, fading fast and gone
+   by 300 px, so the pale slopes further out never appear. */
+@media (min-width: 431px) {
+  .world-sky-art {
+    background-image: var(--sea-image-lg);
+    -webkit-mask-image: linear-gradient(90deg, transparent calc(50% - 300px), rgba(0, 0, 0, 0.12) calc(50% - 230px), #000 calc(50% - 170px), #000 calc(50% + 170px), rgba(0, 0, 0, 0.12) calc(50% + 230px), transparent calc(50% + 300px));
+    mask-image: linear-gradient(90deg, transparent calc(50% - 300px), rgba(0, 0, 0, 0.12) calc(50% - 230px), #000 calc(50% - 170px), #000 calc(50% + 170px), rgba(0, 0, 0, 0.12) calc(50% + 230px), transparent calc(50% + 300px));
+  }
+}
+
+/* Hard pixels wherever the art is scaled up (dense screens). */
+@media (min-resolution: 2.5dppx) {
+  .world-sky-art {
+    image-rendering: pixelated;
+  }
+}
+
+/* Dim the sky for the title, and melt the banner's sea into the drawn water at the waterline. */
+.world-sky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--sky-dim), var(--sky-clear) 60%, var(--horizon));
+}
+
+/* Drawn water: from the waterline to the foot of the page. */
+.world-sea {
+  position: absolute;
+  inset: var(--waterline, 330px) 0 0 0;
+  background: linear-gradient(var(--water-top), var(--water-deep) 70vh, var(--water-night) 100vh);
+  z-index: 0;
+}
+
+/* The full-page layer a Glitch may draw on. Behind content, never takes a touch. */
+[data-glitch-layer] {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* The beat rings spread past the screen's sides; the content layer cuts them off there, so the page never scrolls sideways. */
+.world-content {
+  position: relative;
+  z-index: 2;
+  overflow-x: clip;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Safari before 16 has no overflow: clip. There hidden does the same job: the content layer grows with the page, so
+   it never scrolls on its own, and the rings sit inside its height. */
+@supports not (overflow: clip) {
+  .world-content {
+    overflow-x: hidden;
+  }
+}

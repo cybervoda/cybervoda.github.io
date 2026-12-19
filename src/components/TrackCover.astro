@@ -1,0 +1,122 @@
+---
+import { t } from '../lib/strings';
+
+interface Props {
+  /** Released cover, a site path such as /covers/044.jpg. */
+  src: string;
+  /** On the home, each cover carries its own Track's tempo for the rings; a Track page keeps it on <html>. */
+  bpm?: number;
+  /** On a Track page with a Glitch: the Glitch's opening state comes in the "pre" slot, and the cover can replay it. */
+  glitch?: boolean;
+  /** The cover that is the page's main image (a Track page's cover, the first home cover): fetched with high priority. */
+  priority?: boolean;
+}
+
+const { src, bpm, glitch = false, priority = false } = Astro.props;
+---
+
+<div class="stage">
+  <div class="cover" data-cover>
+    <img data-cover-img src={src} width="1200" height="1200" alt="" fetchpriority={priority ? 'high' : undefined} />
+    {
+      glitch && (
+        <>
+          <div class="pre" data-glitch-pre aria-hidden="true">
+            <slot name="pre" />
+          </div>
+          <button class="replay" type="button" data-glitch-replay aria-label={t('replayCover')} hidden />
+        </>
+      )
+    }
+  </div>
+  <span class="waterline" data-waterline data-bpm={bpm}></span>
+  <div class="reflection" aria-hidden="true">
+    <img src={src} width="1200" height="1200" alt="" />
+  </div>
+</div>
+
+<style>
+  /* Size comes from the page: --cover is the cover's side. */
+  .stage {
+    position: relative;
+    width: var(--cover);
+    height: var(--cover);
+    margin-inline: auto;
+  }
+
+  .cover {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    box-shadow: 0 6px 46px var(--glow);
+  }
+
+  .cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* The Glitch's opening state covers the released cover only while data-glitch is pre or playing (set before first
+     paint by the Glitch's pre-paint check). With JavaScript off it never shows. */
+  .pre {
+    display: none;
+    position: absolute;
+    inset: 0;
+  }
+
+  :global(html[data-glitch='pre']) .pre,
+  :global(html[data-glitch='playing']) .pre {
+    display: block;
+  }
+
+  /* Replays the Glitch from a tap or the keyboard. Invisible: the cover looks the same; the loader unhides it. */
+  .replay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .replay:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  /* Ring origin: the point where the cover's bottom edge meets the water. */
+  .waterline {
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 0;
+    height: 0;
+  }
+
+  /* The cover mirrored in the water, about two thirds of its height (a page may set --reflection), fading with depth and broken into scanlines. */
+  .reflection {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 6px);
+    width: 100%;
+    height: calc(var(--cover) * var(--reflection, 0.68));
+    overflow: hidden;
+    opacity: 0.42;
+    -webkit-mask-image: repeating-linear-gradient(#000 0 3px, rgba(0, 0, 0, 0.5) 3px 5px), linear-gradient(#000, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: repeating-linear-gradient(#000 0 3px, rgba(0, 0, 0, 0.5) 3px 5px), linear-gradient(#000, transparent);
+    mask-composite: intersect;
+  }
+
+  .reflection img {
+    display: block;
+    width: var(--cover);
+    height: var(--cover);
+    transform: scaleY(-1);
+  }
+</style>

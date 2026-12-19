@@ -1,0 +1,23 @@
+{
+  "slug": "sendcast",
+  "title": "sendcast",
+  "released": "2026-11-23",
+  "bpm": 124,
+  "cover": "/covers/sendcast.jpg",
+  "platforms": {
+    "spotify": "https://open.spotify.com/track/5xlbhkHt9Vo9Hj8WExZizl",
+    "appleMusic": "https://music.apple.com/us/album/sendcast/6849012231?i=6849012234",
+    "youtubeMusic": "https://music.youtube.com/watch?v=XRk3n8gnMXs",
+    "tidal": "https://listen.tidal.com/track/588799653",
+    "amazonMusic": "https://music.amazon.com/albums/B0HWN83KP2?trackAsin=B0HWMV2PFJ",
+    "pandora": "https://www.pandora.com/TR:220311622"
+  },
+  "glitch": {
+    "name": "draw distance",
+    "fact": "in the video the castle loads in piece by piece",
+    "mechanism": "pop-in",
+    "material": "cover",
+    "trace": "the orange square sits one grid step higher than on the cover",
+    "date": "2026-12-19"
+  }
+}

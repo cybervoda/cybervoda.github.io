@@ -1,0 +1,23 @@
+{
+  "slug": "044",
+  "title": "044",
+  "released": "2026-12-07",
+  "bpm": 130,
+  "cover": "/covers/044.jpg",
+  "platforms": {
+    "spotify": "https://open.spotify.com/track/6OQCGqaGoQcsjTIwMwKIjQ",
+    "youtubeMusic": "https://music.youtube.com/watch?v=_VsZoF67ppc",
+    "deezer": "https://www.deezer.com/track/4488174872",
+    "tidal": "https://listen.tidal.com/track/589100979",
+    "amazonMusic": "https://music.amazon.com/albums/B0HWTXL6Z4?trackAsin=B0HWTB4JPK",
+    "pandora": "https://www.pandora.com/TR:220433827"
+  },
+  "glitch": {
+    "name": "the kick next door",
+    "fact": "the cover is drawn as if a kick drum is playing in the next room",
+    "mechanism": "rings born on the beat",
+    "material": "cover interior",
+    "trace": "one ring's glint in the coffee is slightly brighter than on the cover",
+    "date": "2026-12-19"
+  }
+}

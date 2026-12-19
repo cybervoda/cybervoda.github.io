@@ -1,0 +1,69 @@
+---
+import site from '../data/site.json';
+import { t } from '../lib/strings';
+
+const links = (['youtube', 'instagram', 'tiktok'] as const).map((id) => ({
+  id,
+  url: site.socials[id],
+  label: t(`social.${id}`),
+}));
+const separator = t('social.separator');
+---
+
+<ul class="socials">
+  {
+    links.map((s, i) => (
+      <li>
+        {i > 0 && (
+          <span class="sep" data-social-sep aria-hidden="true">
+            {separator}
+          </span>
+        )}
+        <a href={s.url} data-social={s.id}>
+          {s.label}
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .socials {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    gap: 4px 0;
+    flex-wrap: wrap;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+  }
+
+  /* The dot between two socials is decoration: outside the tap areas and hidden from assistive technology. */
+  .sep {
+    margin-inline: 0 3px;
+    font-size: 14px;
+    color: var(--text-dim);
+    user-select: none;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 8px;
+    font-size: 14px;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    transition: color 160ms ease-out;
+  }
+
+  a:hover,
+  a:focus-visible {
+    color: var(--silver);
+  }
+</style>

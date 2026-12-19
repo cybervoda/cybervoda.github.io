@@ -1,0 +1,73 @@
+---
+import Sea from '../layouts/Sea.astro';
+import { loadTracks } from '../lib/tracks';
+import { t } from '../lib/strings';
+
+const tracks = loadTracks();
+---
+
+<Sea
+  title={t('notFound')}
+  description={t('notFound')}
+  image={tracks[0].cover}
+  imageAlt={t('shareImageAlt').replace('{title}', tracks[0].title)}
+  path="/404/"
+  noindex
+>
+  <main class="lost">
+    <h1 class="message">{t('notFound')}</h1>
+    <a class="home" href="/">{t('backHome')}</a>
+  </main>
+</Sea>
+
+<style is:global>
+  /* Same sky band as the home; the empty water below is the point. */
+  :root {
+    --waterline: clamp(240px, 36svh, 300px);
+  }
+
+  @supports not (height: 100svh) {
+    :root {
+      --waterline: clamp(240px, 36vh, 300px);
+    }
+  }
+</style>
+
+<style>
+  .lost {
+    height: var(--waterline);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: calc(var(--waterline) * 0.39);
+    padding-inline: 16px;
+    text-align: center;
+  }
+
+  .message {
+    margin: 0;
+    font-size: clamp(18px, 5.4vw, 22px);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: 0.16em;
+    color: var(--text);
+    text-shadow: 0 0 22px var(--glow);
+  }
+
+  .home {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    margin-top: 12px;
+    padding-inline: 12px;
+    font-size: 15px;
+    letter-spacing: 0.2em;
+    color: var(--silver);
+    transition: color 160ms ease-out;
+  }
+
+  .home:hover,
+  .home:focus-visible {
+    color: var(--text-bright);
+  }
+</style>

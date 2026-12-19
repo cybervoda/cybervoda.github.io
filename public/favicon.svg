@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Two beat rings, seen face on, on the night sea. An icon file cannot read CSS variables, so the colours are
+       literal copies of src/styles/theme.css: sky #050a1e, water-top #0a1c58, ring #cfeaff, ring-glow rgb(140, 215, 255).
+       The touch icon is made from this file: rsvg-convert, width and height 180, from public/favicon.svg to public/apple-touch-icon.png -->
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#050a1e"/>
+      <stop offset="1" stop-color="#0a1c58"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" fill="url(#sea)"/>
+  <circle cx="32" cy="32" r="24" fill="none" stroke="rgb(140, 215, 255)" stroke-opacity="0.45" stroke-width="7"/>
+  <circle cx="32" cy="32" r="24" fill="none" stroke="#cfeaff" stroke-width="3.5"/>
+  <circle cx="32" cy="32" r="10" fill="none" stroke="rgb(140, 215, 255)" stroke-opacity="0.45" stroke-width="6"/>
+  <circle cx="32" cy="32" r="10" fill="none" stroke="#cfeaff" stroke-width="3"/>
+</svg>

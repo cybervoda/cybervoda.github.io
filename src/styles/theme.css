@@ -1,0 +1,52 @@
+/* The theme: every colour, the sea image and the typeface live here. Swap this file to re-theme the site. */
+
+@font-face {
+  font-family: 'Jost';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/jost-latin-500-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Jost';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/jost-latin-700-normal.woff2') format('woff2');
+}
+
+:root {
+  /* Night sky above the banner art; the banner's own top edge is this colour. */
+  --sky: #050a1e;
+  /* Where the banner's sea fades into drawn water. */
+  --horizon: #0a1c58;
+  /* Veil over the top of the sky band so the title reads; clears to nothing by 60%. */
+  --sky-dim: rgba(3, 6, 22, 0.35);
+  --sky-clear: rgba(3, 6, 22, 0);
+  /* Drawn water: top just below the waterline, deep, and near-black at the page foot. */
+  --water-top: #0a1c58;
+  --water-deep: #040b26;
+  --water-night: #030616;
+
+  /* Cool light. The only warm things on a page are the covers. */
+  --silver: #c7d6ff;
+  --glow: rgba(110, 165, 255, 0.6);
+  --text-bright: #ffffff;
+  --text: #eef3ff;
+  --text-2: #dbe7ff;
+  --text-3: #c2d3fb;
+  --text-dim: #9db2e6;
+  --accent: #9fd8ff;
+  --selection: rgba(110, 165, 255, 0.45);
+  /* Beat rings on the water: the outline and its glow outside and inside. */
+  --ring: #cfeaff;
+  --ring-glow: rgba(140, 215, 255, 0.9);
+  --ring-glow-inner: rgba(140, 215, 255, 0.5);
+
+  /* The low-poly sea cut from the banner: same framing in both sizes, 800 source rows tall. */
+  --sea-image-sm: url('/img/sea-780.webp');
+  --sea-image-lg: url('/img/sea-1560.webp');
+
+  --font: 'Jost', 'Futura', 'Avenir Next', system-ui, sans-serif;
+}

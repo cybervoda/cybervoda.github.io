@@ -1,0 +1,24 @@
+{
+  "name": "cybervoda-site",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check:public": "sh scripts/check-public.sh",
+    "install-hooks": "sh scripts/install-hooks.sh",
+    "check": "npm test && npm run test:e2e && npm run check:public"
+  },
+  "dependencies": {
+    "astro": "^5.18.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "vitest": "^5.1.2"
+  }
+}

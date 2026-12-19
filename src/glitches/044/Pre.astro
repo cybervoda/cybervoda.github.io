@@ -1,0 +1,57 @@
+---
+// Opening state of the 044 Glitch: the released cover with the coffee flat, no rings. The play draws the rings over
+// this; at its last beat the two together are the released cover.
+import {
+  SIZE, PAPER, SHADOW, SAUCER, CUP, COFFEE, COFFEE_DEEP, CX, CY, SAUCER_R, CUP_R, COFFEE_R, SHADOW_DX, SHADOW_DY,
+  HANDLE, CRESCENT_D, CRESCENT_OPACITY, LETTERING,
+} from './cup';
+
+const handle = (dx: number, dy: number) => `translate(${CX + dx},${CY + dy}) rotate(${HANDLE.angle})`;
+
+// The reflection below the cover mirrors the released image, rings and all. While the opening state or the play is on
+// show, a flat coffee disc covers the reflected coffee, so the water mirrors the flat cup and gives nothing away. The
+// reflection's own opacity and fade apply to the disc too; nothing moves. Built from the cup's numbers, so it is inline.
+const reflectionCss = `
+html[data-glitch='pre'] .reflection::after,
+html[data-glitch='playing'] .reflection::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--cover) * ${(CX - COFFEE_R) / SIZE});
+  top: calc(var(--cover) * ${(SIZE - CY - COFFEE_R) / SIZE});
+  width: calc(var(--cover) * ${(2 * COFFEE_R) / SIZE});
+  height: calc(var(--cover) * ${(2 * COFFEE_R) / SIZE});
+  border-radius: 50%;
+  background: ${COFFEE};
+}`;
+---
+
+<svg class="cup044" viewBox={`0 0 ${SIZE} ${SIZE}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <defs><clipPath id="cv044-pre-coffee"><circle cx={CX} cy={CY} r={COFFEE_R} /></clipPath></defs>
+  <rect width={SIZE} height={SIZE} fill={PAPER} />
+  <circle cx={CX + SHADOW_DX} cy={CY + SHADOW_DY} r={SAUCER_R} fill={SHADOW} />
+  <circle cx={CX} cy={CY} r={SAUCER_R} fill={SAUCER} />
+  <g transform={handle(SHADOW_DX, SHADOW_DY)}><rect x={HANDLE.x} y={HANDLE.y} width={HANDLE.width} height={HANDLE.height} rx={HANDLE.rx} fill={SHADOW} /></g>
+  <circle cx={CX + SHADOW_DX} cy={CY + SHADOW_DY} r={CUP_R} fill={SHADOW} />
+  <g transform={handle(0, 0)}><rect x={HANDLE.x} y={HANDLE.y} width={HANDLE.width} height={HANDLE.height} rx={HANDLE.rx} fill={CUP} /></g>
+  <circle cx={CX} cy={CY} r={CUP_R} fill={CUP} />
+  <circle cx={CX} cy={CY} r={COFFEE_R} fill={COFFEE} />
+  <path clip-path="url(#cv044-pre-coffee)" d={CRESCENT_D} fill={COFFEE_DEEP} fill-rule="evenodd" opacity={CRESCENT_OPACITY} />
+  {LETTERING.map((l) => <path d={l.d} fill={l.fill} />)}
+</svg>
+<style is:inline set:html={reflectionCss}></style>
+
+<style>
+  .cup044 {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* The trace belongs to the released cover: it hides while the opening state or a replay is on show. */
+  :global(html[data-glitch='pre'] [data-trace='044']),
+  :global(html[data-glitch='playing'] [data-trace='044']) {
+    visibility: hidden;
+  }
+</style>

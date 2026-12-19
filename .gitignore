@@ -1,0 +1,9 @@
+.impeccable/
+node_modules/
+dist/
+.DS_Store
+.superpowers/
+.personal-words
+.astro/
+test-results/
+playwright-report/

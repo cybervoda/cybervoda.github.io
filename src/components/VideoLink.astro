@@ -1,0 +1,89 @@
+---
+import { t } from '../lib/strings';
+
+interface Props {
+  video?: { youtubeId: string; public: boolean };
+}
+
+const { video } = Astro.props;
+const id = video?.public ? video.youtubeId : undefined;
+---
+
+{
+  id && (
+    <div class="video" data-video data-youtube-id={id}>
+      <a class="open" data-video-open href={`https://www.youtube.com/watch?v=${encodeURIComponent(id)}`}>
+        <svg class="play" viewBox="0 0 10 12" aria-hidden="true">
+          <path d="M0 0 L10 6 L0 12 Z" />
+        </svg>
+        {t('watchVideo')}
+      </a>
+      <div class="frame" data-video-frame hidden />
+    </div>
+  )
+}
+
+<script>
+  import '../scripts/video.ts';
+</script>
+
+<style>
+  /* The 16:9 frame takes space only once opened, directly below the link: nothing above it moves. */
+  .video {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    margin-top: 20px;
+  }
+
+  .frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    margin-top: 8px;
+  }
+
+  .frame[hidden] {
+    display: none;
+  }
+
+  .open {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+    width: 100%;
+    min-height: 48px;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+    text-shadow: 0 1px 18px var(--water-deep);
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+    transition: color 160ms ease-out, text-decoration-color 160ms ease-out;
+  }
+
+  .open:hover,
+  .open:focus-visible {
+    color: var(--text-bright);
+    text-decoration-color: var(--glow);
+  }
+
+  .play {
+    width: 0.62em;
+    height: 0.74em;
+    fill: currentColor;
+  }
+
+  .video :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+</style>

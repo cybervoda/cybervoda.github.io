@@ -1,0 +1,100 @@
+---
+import { join } from 'node:path';
+import '../styles/theme.css';
+import '../styles/sea.css';
+import site from '../data/site.json';
+import { imageSize } from '../lib/image-size';
+import { SOURCE_TAG } from '../scripts/count';
+import prepaint from '../glitches/prepaint.inline.js?raw';
+
+interface Props {
+  /** Page title; the share title becomes "<title> · cybervoda". */
+  title: string;
+  description: string;
+  /** Share image, a site path such as /covers/044.jpg, and its alt text. */
+  image: string;
+  imageAlt: string;
+  /** Page path such as /044/. */
+  path: string;
+  /** Open Graph type: music.song on a Track page, website elsewhere. */
+  type?: 'website' | 'music.song';
+  /** The 404 page: not indexed, and it claims no URL of its own (no canonical, no og:url). */
+  noindex?: boolean;
+  /** On a Track page: written onto <html> as data-track and data-bpm. */
+  track?: { slug: string; bpm: number };
+  /** On a Track page with a Glitch: written onto <html> as data-glitch-live, and the pre-paint check is inlined. */
+  glitch?: { live: boolean };
+}
+
+const { title, description, image, imageAlt, path, type = 'website', noindex = false, track, glitch } = Astro.props;
+const shareTitle = title === site.name ? site.name : `${title} · ${site.name}`;
+const canonical = new URL(path, Astro.site).href;
+const imageUrl = new URL(image, Astro.site).href;
+// The share image's real pixel size, read from the file in public/ (builds run from the project root).
+const imageDims = imageSize(join(process.cwd(), 'public', image));
+// GoatCounter loads only when the site has a code, and never in test builds (PLAYWRIGHT=1): tests stub the counter.
+const goatcounter = site.goatcounter && process.env.PLAYWRIGHT !== '1' ? `https://${site.goatcounter}.goatcounter.com/count` : undefined;
+// Hands the clean `s` source tag to GoatCounter's automatic page view as its referrer. It must run before count.js,
+// and it adds to a window.goatcounter that may already exist rather than replacing it.
+const sourceTagScript = `(function () {
+  try {
+    var s = new URLSearchParams(location.search).get('s');
+    if (s === null || !new RegExp(${JSON.stringify(SOURCE_TAG.source)}).test(s)) return;
+    window.goatcounter = window.goatcounter || {};
+    window.goatcounter.referrer = s;
+  } catch (e) {}
+})();`;
+---
+
+<html lang="en" data-track={track?.slug} data-bpm={track?.bpm} data-glitch-live={glitch ? String(glitch.live) : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{shareTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/jost-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:title" content={shareTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content={String(imageDims.width)} />
+    <meta property="og:image:height" content={String(imageDims.height)} />
+    <meta property="og:image:alt" content={imageAlt} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.name} />
+    <meta name="twitter:card" content="summary" />
+    <!-- Runs before first paint: marks <html> so CSS hides the names behind "more" and shows "more" without a flash.
+         The click listener is the fallback that opens "more" if the bundled script (src/scripts/more.ts) fails to load. -->
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      document.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('button[data-more]') : null;
+        var area = b && b.closest('[data-more-area]');
+        if (!area || area.classList.contains('open')) return;
+        area.classList.add('open');
+        b.setAttribute('aria-expanded', 'true');
+        b.hidden = true;
+      });
+    </script>
+    <script is:inline set:html={sourceTagScript} />
+    <!-- Runs before first paint on a Track page with a Glitch: data-glitch shows its opening state or the released cover. -->
+    {glitch && <script is:inline set:html={prepaint} />}
+    {goatcounter && <script is:inline data-goatcounter={goatcounter} async src="//gc.zgo.at/count.js" />}
+    <slot name="head" />
+  </head>
+  <body>
+    <div class="world-sky" aria-hidden="true"><div class="world-sky-art"></div></div>
+    <div class="world-sea" aria-hidden="true"></div>
+    <div data-glitch-layer aria-hidden="true"></div>
+    <div class="world-content">
+      <slot />
+    </div>
+    <script>
+      import { startCounting } from '../scripts/count';
+      startCounting();
+    </script>
+  </body>
+</html>

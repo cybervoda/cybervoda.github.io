@@ -1,0 +1,28 @@
+---
+import type { GetStaticPaths } from 'astro';
+import TrackPage from '../components/TrackPage.astro';
+import { loadTracks, type Track } from '../lib/tracks';
+import { glitchPre } from '../glitches/select';
+
+export const getStaticPaths = (() =>
+  loadTracks().map((track) => ({ params: { slug: track.slug }, props: { track } }))) satisfies GetStaticPaths;
+
+interface Props {
+  track: Track;
+}
+
+// A Glitch is one folder, src/glitches/<slug>/, with index.ts and Pre.astro. A Track that names a Glitch whose folder
+// does not exist yet gets a page with no Glitch. The test-only _demo Glitch has its own page (see astro.config.mjs).
+const modules = import.meta.glob(['../glitches/*/index.ts', '!../glitches/_demo/**']);
+const pres = import.meta.glob<{ default: (props: Record<string, unknown>) => unknown }>(
+  ['../glitches/*/Pre.astro', '!../glitches/_demo/**'],
+  { eager: true },
+);
+
+const { track } = Astro.props;
+const Pre = glitchPre(track, modules, pres);
+---
+
+<TrackPage track={track} glitch={Pre !== undefined}>
+  {Pre && <Pre slot="pre" />}
+</TrackPage>

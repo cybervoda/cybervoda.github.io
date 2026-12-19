@@ -1,0 +1,160 @@
+---
+import type { PlatformLink } from '../lib/platforms';
+import { t } from '../lib/strings';
+
+interface Props {
+  main: PlatformLink[];
+  more: PlatformLink[];
+}
+
+const { main, more } = Astro.props;
+---
+
+<div class="platforms">
+  <ul class="main">
+    {
+      main.map((p, i) => (
+        <li>
+          <a class:list={['name', `step-${i + 1}`]} data-platform={p.id} href={p.url}>
+            {p.name}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  {
+    more.length > 0 && (
+      <div class="more-area" data-more-area>
+        <ul id="platforms-more" data-platforms-more>
+          {more.map((p) => (
+            <li>
+              <a class="name step-more extra" data-platform={p.id} href={p.url}>
+                {p.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <button type="button" class="name step-more more" data-more aria-expanded="false" aria-controls="platforms-more">
+          {t('more')}
+          <svg class="plus" viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M5 0.5 V9.5 M0.5 5 H9.5" />
+          </svg>
+        </button>
+      </div>
+    )
+  }
+</div>
+
+<script>
+  import '../scripts/more.ts';
+  import { startOpeningApps } from '../scripts/open-app';
+  startOpeningApps();
+</script>
+
+<style>
+  .platforms {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Plain text, no shape. Each line is a full-width tap area at least 48 px high; the names keep their size on short screens. */
+  .name {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    padding-block: clamp(5px, calc(7.5svh - 40px), 30px);
+    font-weight: 700;
+    line-height: 1;
+    text-align: center;
+    text-shadow: 0 1px 18px var(--water-deep);
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+    transition: color 160ms ease-out, text-decoration-color 160ms ease-out;
+  }
+
+  .name:hover,
+  .name:focus-visible {
+    color: var(--text-bright);
+    text-decoration-color: var(--glow);
+  }
+
+  /* Largest first, stepping down in size and light. */
+  .step-1 {
+    font-size: clamp(30px, 9.8vw, 38px);
+    color: var(--text);
+  }
+
+  .step-2 {
+    font-size: clamp(27px, 8.8vw, 34px);
+    color: var(--text-2);
+  }
+
+  .step-3 {
+    font-size: clamp(25px, 8vw, 31px);
+    color: var(--text-3);
+  }
+
+  .step-more {
+    font-size: clamp(22px, 7vw, 26px);
+    color: var(--text-3);
+  }
+
+  /* The names behind "more" stand closer together: a 48 px step, the smallest tap area, so the reserved block stays
+     short and the socials fit on the first screen. "more" itself keeps the main names' spacing. */
+  .extra {
+    padding-block: 0;
+    min-height: 48px;
+  }
+
+  /* The remaining names are in the flow from the start, so their space is always reserved.
+     Without JavaScript they simply show; with it, the head script's html.js marker hides them (keeping the space)
+     and shows "more" before first paint. */
+  .more-area {
+    position: relative;
+  }
+
+  :global(html.js) .more-area:not(.open) [data-platforms-more] {
+    visibility: hidden;
+  }
+
+  /* "more" sits at the top of the reserved block, as the fourth line: plain text, no shape. It is taller than one
+     48 px line, so it covers the first one or two; they are hidden until it is opened. */
+  .more {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    gap: 0.3em;
+    margin: 0;
+    border: 0;
+    padding-inline: 0;
+    background: none;
+    box-shadow: none;
+    font-family: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :global(html.js) .more-area:not(.open) .more:not([hidden]) {
+    display: flex;
+  }
+
+  .plus {
+    width: 0.5em;
+    height: 0.5em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+  }
+</style>

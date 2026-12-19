@@ -1,0 +1,77 @@
+/*
+ * Beat rings. Each ring is an elliptical outline the width of the cover with a cool glow; it is born small at the
+ * waterline, spreads to about 3.3 times the cover and fades. rings.ts sets each ring's duration and delay from the
+ * Track's tempo. Only transform and opacity animate. Colours come from theme.css.
+ */
+
+/* The rings' own box: centred on the waterline point and exactly as big as the widest ring and its glow, so the rings
+   never make the page taller. It sits behind all content (z-index -1 in the content layer) and never takes a tap. */
+.rings {
+  --ring-w: var(--cover);
+  --ring-h: calc(var(--cover) * 0.3);
+  --ring-max: 3.3;
+  --ring-margin: 24px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--ring-w) * var(--ring-max) + 2 * var(--ring-margin));
+  height: calc(var(--ring-h) * var(--ring-max) + 2 * var(--ring-margin));
+  transform: translate(-50%, -50%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* On a Track page the platform names sit below the waterline. Two mask layers, added: above the waterline a ring is
+   whole; below it, a ring is 0.7 beside the names and never brighter than 0.35 behind them. --names-w is the widest
+   name's width, set by rings.ts (markNamesWidth); until it is known the whole width below the waterline is 0.35. */
+html[data-track] .rings {
+  --names-half: calc(var(--names-w, 100%) / 2 + 12px);
+  -webkit-mask-image:
+    linear-gradient(#000 50%, transparent calc(50% + 8px)),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.7) calc(50% - var(--names-half) - 24px), rgba(0, 0, 0, 0.35) calc(50% - var(--names-half)), rgba(0, 0, 0, 0.35) calc(50% + var(--names-half)), rgba(0, 0, 0, 0.7) calc(50% + var(--names-half) + 24px));
+  -webkit-mask-composite: source-over;
+  mask-image:
+    linear-gradient(#000 50%, transparent calc(50% + 8px)),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.7) calc(50% - var(--names-half) - 24px), rgba(0, 0, 0, 0.35) calc(50% - var(--names-half)), rgba(0, 0, 0, 0.35) calc(50% + var(--names-half)), rgba(0, 0, 0, 0.7) calc(50% + var(--names-half) + 24px));
+  mask-composite: add;
+}
+
+.ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--ring-w);
+  height: var(--ring-h);
+  margin: calc(var(--ring-h) / -2) 0 0 calc(var(--ring-w) / -2);
+  border: 1.5px solid var(--ring);
+  border-radius: 50%;
+  box-shadow: 0 0 12px var(--ring-glow), inset 0 0 10px var(--ring-glow-inner);
+  opacity: 0;
+  transform: scale(0.25);
+  animation-name: ring;
+  animation-timing-function: cubic-bezier(0.1, 0.6, 0.3, 1);
+  animation-iteration-count: infinite;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+@keyframes ring {
+  0% {
+    transform: scale(0.25);
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(3.3); /* = --ring-max */
+    opacity: 0;
+  }
+}
+
+/* rings.ts adds no rings with reduced motion; this keeps the water still if the setting changes on an open page. */
+@media (prefers-reduced-motion: reduce) {
+  .rings {
+    display: none;
+  }
+}

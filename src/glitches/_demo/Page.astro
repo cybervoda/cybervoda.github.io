@@ -1,0 +1,10 @@
+---
+// The fixture Track page /_demo/, injected by astro.config.mjs only in dev and when PLAYWRIGHT=1 is set at build time.
+import TrackPage from '../../components/TrackPage.astro';
+import Pre from './Pre.astro';
+import { track } from './track';
+---
+
+<TrackPage track={track} glitch>
+  <Pre slot="pre" />
+</TrackPage>
