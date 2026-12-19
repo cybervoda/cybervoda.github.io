@@ -38,8 +38,13 @@ const goatcounter = site.goatcounter && process.env.PLAYWRIGHT !== '1' ? `https:
 // and it adds to a window.goatcounter that may already exist rather than replacing it.
 const sourceTagScript = `(function () {
   try {
+    var ok = new RegExp(${JSON.stringify(SOURCE_TAG.source)});
     var s = new URLSearchParams(location.search).get('s');
-    if (s === null || !new RegExp(${JSON.stringify(SOURCE_TAG.source)}).test(s)) return;
+    // The tag is remembered for this tab only (sessionStorage, no cookie), so a visitor who lands on the home with
+    // a tag and then opens a Track page is still counted under that tag.
+    if (s !== null && ok.test(s)) { try { sessionStorage.setItem(${JSON.stringify('cv:s')}, s); } catch (e) {} }
+    else { s = null; try { s = sessionStorage.getItem(${JSON.stringify('cv:s')}); } catch (e) {} }
+    if (s === null || !ok.test(s)) return;
     window.goatcounter = window.goatcounter || {};
     window.goatcounter.referrer = s;
   } catch (e) {}

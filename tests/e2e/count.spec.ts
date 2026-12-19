@@ -66,6 +66,19 @@ test('the page view carries the source tag as its referrer', async ({ page }) =>
   expect(await page.evaluate(() => (window as any).goatcounter.referrer)).toBe('tiktok');
 });
 
+test('a tag on the home follows the visitor to a Track page and onto the platform tap', async ({ page }) => {
+  await stubCounter(page);
+  await page.route('https://open.spotify.com/**', r => r.fulfill({ body: 'ok' }));
+  await page.goto('/?s=ig');
+  await page.locator('a[data-home-track="044"]').click();
+  await page.waitForURL(/\/044\/$/);
+  expect(await page.evaluate(() => (window as any).goatcounter.referrer)).toBe('ig');
+  await Promise.all([page.waitForURL(/open\.spotify\.com/), page.locator('a[data-platform="spotify"]').click()]);
+  await page.goBack();
+  await page.waitForURL(/\/044\//);
+  expect(await calls(page)).toEqual([{ path: 'play/044/spotify', title: 'play/044/spotify', event: true, referrer: 'ig' }]);
+});
+
 test('an unclean source tag is not passed on', async ({ page }) => {
   await stubCounter(page);
   await page.goto('/044/?s=%3Cscript%3E');

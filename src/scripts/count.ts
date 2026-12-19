@@ -12,6 +12,21 @@ export function sourceTag(search: string): string | undefined {
   return s !== null && SOURCE_TAG.test(s) ? s : undefined;
 }
 
+/** Where Sea.astro's head script keeps the tag for this tab, so it follows the visitor from the home to a Track page. */
+export const SOURCE_KEY = 'cv:s';
+
+/** The tag of this visit: from the address if it has a clean one, otherwise the one remembered for this tab. */
+export function visitSource(search: string): string | undefined {
+  const fromUrl = sourceTag(search);
+  if (fromUrl) return fromUrl;
+  try {
+    const kept = globalThis.sessionStorage?.getItem(SOURCE_KEY);
+    return kept && SOURCE_TAG.test(kept) ? kept : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** A repeat of the same event within this time is one action (a double tap in an in-app browser), counted once. */
 export const REPEAT_MS = 1500;
 
@@ -25,7 +40,7 @@ export function count(event: string): void {
   if (last && last.event === event && now - last.at >= 0 && now - last.at < REPEAT_MS) return;
   last = { event, at: now };
   try {
-    counter.count({ path: event, title: event, event: true, referrer: sourceTag(globalThis.location?.search ?? '') });
+    counter.count({ path: event, title: event, event: true, referrer: visitSource(globalThis.location?.search ?? '') });
   } catch {
     // Counting must never break the page.
   }
