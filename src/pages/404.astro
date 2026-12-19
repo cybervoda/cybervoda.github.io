@@ -1,16 +1,15 @@
 ---
 import Sea from '../layouts/Sea.astro';
-import { loadTracks } from '../lib/tracks';
 import { t } from '../lib/strings';
+import site from '../data/site.json';
 
-const tracks = loadTracks();
 ---
 
 <Sea
   title={t('notFound')}
   description={t('notFound')}
-  image={tracks[0].cover}
-  imageAlt={t('shareImageAlt').replace('{title}', tracks[0].title)}
+  image={site.avatar}
+  imageAlt={t('avatarAlt')}
   path="/404/"
   noindex
 >

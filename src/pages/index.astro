@@ -13,8 +13,8 @@ const tracks = loadTracks();
 <Sea
   title={site.name}
   description={t('homeDescription')}
-  image={tracks[0].cover}
-  imageAlt={t('shareImageAlt').replace('{title}', tracks[0].title)}
+  image={site.avatar}
+  imageAlt={t('avatarAlt')}
   path="/"
 >
   <header class="sky-head">

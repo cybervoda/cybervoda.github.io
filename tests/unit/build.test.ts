@@ -92,6 +92,13 @@ describe('production build', () => {
     }
   });
 
+  test('the home and the 404 page share the avatar, not a Track cover', () => {
+    for (const page of ['index.html', '404.html']) {
+      const html = readFileSync(join(prod, page), 'utf8');
+      expect(html, page).toContain('<meta property="og:image" content="https://cybervoda.github.io/img/avatar.jpg">');
+    }
+  });
+
   test('every Track page shares its cover as an absolute og:image that is in the build', () => {
     for (const track of loadTracks()) {
       const html = read(prod, `${track.slug}/index.html`);
