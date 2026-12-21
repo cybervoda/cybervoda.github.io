@@ -39,15 +39,16 @@ Each Track page carries a Glitch: one visual event unique to that Track, drawn f
 6. No self-hosted audio in the first version.
    1. A tap on a platform opens that platform's app when it is installed, and its web page when it is not, including from inside the TikTok, Instagram and YouTube in-app browsers.
 7. Every word and the theme must be swappable, for Ukrainian mode: a hidden site-wide state, built after launch, that turns the words Ukrainian and the look Carpathian and plays the demo "forgotten land".
-8. Terms: Track (not song), Track page, Glitch, Ukrainian mode.
+8. Terms: Track (not song), Track page, Glitch, Mix, Mix page, Ukrainian mode.
 9. The repo is public: no personal data in any file or image.
 10. The covers stay as released. They are objects shown on the site, not the base of its look.
 11. Layout: "Ripples". The design is in `docs/superpowers/specs/`.
+12. Mixes: long DJ mixes that live only on YouTube. The home shows two words on the horizon, "tracks · mixes", which link between `/` (the Tracks) and `/mixes/` (the Mixes); they appear once there is a Mix. A Mix page (`/<slug>/`, beside the Track pages) shows the mix's 16:9 picture edge to edge, one large "YouTube" link, and the tracklist small in two columns; each chapter opens the mix on YouTube at its minute. No player on the site. Chosen by the artist on 2026-12-21 ("i like option c - it feels clean").
 
 ## Brand Commitments
 
 1. The artist name is always lowercase: cybervoda. The site is in English.
-2. The mask (a silver disc of water with glowing rings instead of a face) is the brand in videos and photos, but it is not shown on the site. On the site the rings on the water stand for it; that is the quiet reference. Decided by the artist on 2026-12-19.
+2. The mask (a silver disc of water with glowing rings instead of a face) is the brand in videos and photos, but it is not shown on the site. On the site the rings on the water stand for it; that is the quiet reference. Decided by the artist on 2026-12-19. Exception: a Mix's picture is its release art, shown as released, like a Track cover, even when the masked figure is in the scene (decided 2026-12-21).
 3. PS2 look, stylish and not clumsy: low-res render, hard pixels, dither, silver chrome.
 4. cybervoda's music is made by hand, never by AI.
 5. The whole site is the night sea of the cybervoda banner: night sky, low-poly sea, silver light. Decided by the artist on 2026-12-19: "i like night sea everywhere... lets use it for website". He does not want button shapes for the listening links: "i dont like buttons".

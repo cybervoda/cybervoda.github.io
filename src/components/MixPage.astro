@@ -1,0 +1,237 @@
+---
+// One Mix page, at /<slug>/. The wide picture sits on the horizon; "YouTube" is the one big word, and the tracklist
+// sits under it as liner notes, each chapter opening the mix on YouTube at its minute.
+import Sea from '../layouts/Sea.astro';
+import MixCover from './MixCover.astro';
+import Socials from './Socials.astro';
+import { chapterSeconds, ringBpm, youtubeUrl, type Mix } from '../lib/mixes';
+import { t } from '../lib/strings';
+import '../styles/rings.css';
+
+interface Props {
+  mix: Mix;
+}
+
+const { mix } = Astro.props;
+const fill = (key: string) => t(key).replace('{title}', mix.title).replace('{minutes}', String(mix.minutes));
+// Two columns of liner notes, read down the first column, then the second.
+const rows = Math.ceil(mix.chapters.length / 2);
+---
+
+<Sea
+  title={mix.title}
+  description={fill('mixDescription')}
+  image={mix.cover}
+  imageAlt={fill('mixShareImageAlt')}
+  path={`/${mix.slug}/`}
+  track={{ slug: mix.slug, bpm: ringBpm(mix) }}
+  page="mix"
+>
+  <a class="brand" href="/mixes/">{t('home')}</a>
+  <main class="mix">
+    <header class="head">
+      <h1 class="title">{mix.title}</h1>
+    </header>
+    <MixCover src={mix.cover} bpm={ringBpm(mix)} priority />
+    <a class="youtube" href={youtubeUrl(mix.youtubeId)} data-platform="youtube">
+      <svg class="play" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 0.5 9.5 5 1 9.5z"></path></svg>
+      {t('mixYoutube')}
+    </a>
+    <ol class="notes" aria-label={t('tracklist')} style={`--rows: ${rows}`}>
+      {
+        mix.chapters.map((chapter) => (
+          <li>
+            <a href={youtubeUrl(mix.youtubeId, chapterSeconds(chapter.at))} data-platform="youtube">
+              <span class="time">{chapter.at}</span>
+              <span class="name">{chapter.title}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+    <footer class="foot">
+      <Socials />
+    </footer>
+  </main>
+  <script>
+    import { markNamesWidth, startRings } from '../scripts/rings';
+    const origin = document.querySelector<HTMLElement>('[data-waterline]');
+    if (origin) {
+      markNamesWidth();
+      startRings(origin, Number(document.documentElement.dataset.bpm));
+      addEventListener('resize', () => markNamesWidth());
+      document.fonts?.ready.then(() => markNamesWidth());
+    }
+  </script>
+</Sea>
+
+<style is:global>
+  /* Mix page geometry. The picture runs edge to edge (up to 760 px) and its bottom edge is the waterline. The head
+     above it leaves room for a two-line title under the brand link. Scoped to the Mix page: Track pages share this
+     route, so their :root geometry ships here too, and this selector outranks it. */
+  html[data-page='mix'] {
+    --cover-top: calc(env(safe-area-inset-top, 0px) + 156px);
+    --cover: min(100vw, 760px);
+    --cover-h: calc(var(--cover) * 0.5625);
+    --waterline: calc(var(--cover-top) + var(--cover-h));
+    --reflection: 0.36;
+  }
+</style>
+
+<style>
+  .brand {
+    position: absolute;
+    top: calc(env(safe-area-inset-top, 0px) + 11px);
+    left: calc(env(safe-area-inset-left, 0px) + 10px);
+    z-index: 3;
+    padding: 15px 14px;
+    font-size: 14px;
+    line-height: 1;
+    letter-spacing: 0.34em;
+    color: var(--silver);
+    transition: color 160ms ease-out;
+  }
+
+  .brand:hover,
+  .brand:focus-visible {
+    color: var(--text-bright);
+  }
+
+  .mix {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+
+  /* Everything but the picture keeps to the 460 px column. */
+  .mix > :not(.stage) {
+    width: min(100% - 24px, 460px);
+  }
+
+  .mix :global(.cover) {
+    box-shadow: 0 8px 60px var(--glow);
+  }
+
+  /* The title sits on the picture's top edge, one or two lines, always clear of the brand link above. */
+  .head {
+    height: var(--cover-top);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 64px);
+    padding-bottom: 20px;
+  }
+
+  .title {
+    margin: 0;
+    font-size: clamp(26px, 7.6vw, 32px);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: 0.2em;
+    /* Balance the tracking after the last letter so the words sit centred. */
+    padding-left: 0.2em;
+    text-align: center;
+    text-wrap: balance;
+    max-width: 100%;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  /* "YouTube": a platform name, the page's one big word, over the reflection's faded end. */
+  .youtube {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35em;
+    min-height: 48px;
+    margin-top: calc(var(--cover-h) * 0.36 - 18px);
+    padding-block: 10px;
+    font-size: clamp(30px, 9.8vw, 38px);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--text);
+    text-shadow: 0 1px 18px var(--water-deep);
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+    transition: color 160ms ease-out, text-decoration-color 160ms ease-out;
+  }
+
+  .play {
+    width: 0.62em;
+    height: 0.62em;
+    fill: currentColor;
+    flex: none;
+  }
+
+  /* The tracklist as liner notes: two columns, time then name, in the socials' register. */
+  .notes {
+    position: relative;
+    z-index: 1;
+    list-style: none;
+    margin: 30px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(var(--rows), auto);
+    grid-auto-flow: column;
+    column-gap: 18px;
+  }
+
+  .notes a {
+    display: grid;
+    grid-template-columns: 3.1em 1fr;
+    align-items: baseline;
+    min-height: 44px;
+    padding-block: 10px;
+    font-size: 15px;
+    line-height: 1.3;
+    letter-spacing: 0.04em;
+    color: var(--text-2);
+    text-shadow: 0 1px 18px var(--water-deep);
+    transition: color 160ms ease-out;
+  }
+
+  .time {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-dim);
+  }
+
+  .name {
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+    transition: text-decoration-color 160ms ease-out;
+  }
+
+  .youtube:hover,
+  .youtube:focus-visible,
+  .notes a:hover,
+  .notes a:focus-visible {
+    color: var(--text-bright);
+    text-decoration-color: var(--glow);
+  }
+
+  .notes a:hover .name,
+  .notes a:focus-visible .name {
+    text-decoration-color: var(--glow);
+  }
+
+  .foot {
+    display: flex;
+    justify-content: center;
+    margin-top: auto;
+    padding-top: 40px;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+  }
+</style>

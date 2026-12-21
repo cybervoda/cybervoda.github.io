@@ -1,0 +1,296 @@
+---
+// The home, in two views on the same water: the Tracks at / and the Mixes at /mixes/. Two words on the horizon,
+// "tracks · mixes", are real links between them; they show only once there is a Mix.
+import Sea from '../layouts/Sea.astro';
+import TrackCover from './TrackCover.astro';
+import MixCover from './MixCover.astro';
+import Socials from './Socials.astro';
+import { loadTracks } from '../lib/tracks';
+import { loadMixes, ringBpm } from '../lib/mixes';
+import { t } from '../lib/strings';
+import site from '../data/site.json';
+import '../styles/rings.css';
+
+interface Props {
+  view: 'tracks' | 'mixes';
+}
+
+const { view } = Astro.props;
+const tracks = loadTracks();
+const mixes = loadMixes();
+const shelves = [
+  { id: 'tracks', href: '/', label: t('shelf.tracks') },
+  { id: 'mixes', href: '/mixes/', label: t('shelf.mixes') },
+] as const;
+const mixMeta = (minutes: number, count: number) =>
+  t('mixMeta').replace('{minutes}', String(minutes)).replace('{count}', String(count));
+---
+
+<Sea
+  title={view === 'mixes' ? t('mixes') : site.name}
+  description={view === 'mixes' ? t('mixesDescription') : t('homeDescription')}
+  image={site.avatar}
+  imageAlt={t('avatarAlt')}
+  path={view === 'mixes' ? '/mixes/' : '/'}
+>
+  <header class="sky-head">
+    <h1 class="name">{t('home')}</h1>
+    <Socials />
+  </header>
+  <main>
+    {
+      mixes.length > 0 && (
+        <nav class="shelf" aria-label={t('shelf')}>
+          {shelves.map((shelf, i) => (
+            <>
+              {i > 0 && (
+                <span class="sep" aria-hidden="true">
+                  {t('shelf.separator')}
+                </span>
+              )}
+              <a href={shelf.href} data-shelf={shelf.id} aria-current={shelf.id === view ? 'page' : undefined}>
+                {shelf.label}
+              </a>
+            </>
+          ))}
+        </nav>
+      )
+    }
+    {view === 'tracks' && (
+      <ol class="tracks">
+        {
+          tracks.map((track, i) => (
+            <li style={`grid-row: ${i + 1} / span 2`}>
+              <a href={`/${track.slug}/`} data-home-track={track.slug}>
+                <TrackCover src={track.cover} bpm={track.bpm} priority={i === 0} />
+                <span class="track-title">{track.title}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    )}
+    {view === 'mixes' && (
+      <ol class="mixes">
+        {mixes.map((mix, i) => (
+          <li>
+            <a href={`/${mix.slug}/`} data-home-mix={mix.slug}>
+              <MixCover src={mix.cover} bpm={ringBpm(mix)} priority={i === 0} />
+              <span class="mix-title">{mix.title}</span>
+              <span class="mix-meta">{mixMeta(mix.minutes, mix.chapters.length)}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    )}
+  </main>
+  <script>
+    // On the home every cover's rings run from the start, each at its own tempo.
+    import { startRings } from '../scripts/rings';
+    for (const origin of document.querySelectorAll<HTMLElement>('[data-waterline][data-bpm]')) {
+      startRings(origin, Number(origin.dataset.bpm));
+    }
+  </script>
+</Sea>
+
+<style is:global>
+  /* Home geometry: the sky band ends at --waterline; the covers float on the water below it. */
+  :root {
+    --waterline: clamp(240px, 36svh, 300px);
+  }
+
+  @supports not (height: 100svh) {
+    :root {
+      --waterline: clamp(240px, 36vh, 300px);
+    }
+  }
+</style>
+
+<style>
+  /* The name and socials sit in the sky; on short screens they rise so the socials stay above the sea art. */
+  .sky-head {
+    height: var(--waterline);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: calc(var(--waterline) * 0.8 - 122px);
+    padding-inline: 12px;
+  }
+
+  .name {
+    margin: 0;
+    font-size: clamp(28px, 9.2vw, 36px);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.3em;
+    /* Balance the tracking after the last letter so the word sits centred. */
+    padding-left: 0.3em;
+    white-space: nowrap;
+    color: var(--text);
+    text-shadow: 0 0 22px var(--glow);
+  }
+
+  .sky-head :global(.socials) {
+    margin-top: 16px;
+  }
+
+  .sky-head :global(.socials a) {
+    font-size: 15px;
+    color: var(--silver);
+  }
+
+  .sky-head :global(.socials a:hover),
+  .sky-head :global(.socials a:focus-visible) {
+    color: var(--text-bright);
+  }
+
+  /*
+   * Covers staggered left and right on the water. Each Track spans two rows and the next starts one row lower
+   * in the other column, so covers never collide however many Tracks there are; the sea grows with the list.
+   */
+  .tracks {
+    /* Covers shrink on short screens so both covers and their titles fit one screen, never below 110 px. */
+    --cover: max(110px, min(150px, 40vw, calc(100svh - 484px)));
+    /* A shorter reflection than on a Track page, so the title sits just below it. */
+    --reflection: 0.53;
+    --step: calc(var(--cover) * 0.8 + 18px);
+    list-style: none;
+    margin: 0 auto;
+    padding: 30px clamp(12px, 7vw, 28px) 56px;
+    width: min(100%, 420px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: var(--step);
+  }
+
+  @supports not (height: 100svh) {
+    .tracks {
+      --cover: max(110px, min(150px, 40vw, calc(100vh - 484px)));
+    }
+  }
+
+  .tracks li:nth-child(odd) {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .tracks li:nth-child(even) {
+    grid-column: 2;
+    justify-self: end;
+  }
+
+  .tracks a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: var(--cover);
+  }
+
+  /* The title sits just below the reflection's faded end. */
+  .track-title {
+    margin-top: calc(var(--cover) * 0.6);
+    max-width: 100%;
+    font-size: clamp(20px, 6.2vw, 24px);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color 160ms ease-out;
+  }
+
+  .tracks a:hover .track-title,
+  .tracks a:focus-visible .track-title {
+    color: var(--text-bright);
+  }
+
+  /* "tracks · mixes" on the horizon: it straddles the waterline, so it costs the covers almost no height. Plain words,
+     no shapes; the shelf shown is lit and underlined like a hovered platform name. */
+  .shelf {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: -38px;
+  }
+
+  .shelf a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding-inline: 12px;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    text-shadow: 0 1px 18px var(--water-deep);
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+    transition: color 160ms ease-out, text-decoration-color 160ms ease-out;
+  }
+
+  .shelf a[aria-current='page'],
+  .shelf a:hover,
+  .shelf a:focus-visible {
+    color: var(--text-bright);
+    text-decoration-color: var(--glow);
+  }
+
+  .shelf .sep {
+    font-size: 18px;
+    color: var(--text-dim);
+    user-select: none;
+  }
+
+  /* Mixes: one wide picture per row, the column's width, newest first, each with its reflection and its title. */
+  .mixes {
+    list-style: none;
+    margin: 0 auto;
+    padding: 30px clamp(12px, 7vw, 28px) 64px;
+    width: min(100%, 420px);
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .mixes li {
+    --cover: calc(min(100vw, 420px) - 2 * clamp(12px, 7vw, 28px));
+    --cover-h: calc(var(--cover) * 0.5625);
+    --reflection: 0.42;
+  }
+
+  .mixes a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* The title sits just below the reflection's faded end. */
+  .mix-title {
+    margin-top: calc(var(--cover-h) * 0.42 + 4px);
+    max-width: 100%;
+    font-size: clamp(20px, 6.2vw, 24px);
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: center;
+    color: var(--text);
+    transition: color 160ms ease-out;
+  }
+
+  .mixes a:hover .mix-title,
+  .mixes a:focus-visible .mix-title {
+    color: var(--text-bright);
+  }
+
+  .mix-meta {
+    margin-top: 8px;
+    font-size: 14px;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+  }
+</style>

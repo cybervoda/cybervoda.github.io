@@ -1,15 +1,19 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import TrackPage from '../components/TrackPage.astro';
+import MixPage from '../components/MixPage.astro';
 import { loadTracks, type Track } from '../lib/tracks';
+import { loadMixes, type Mix } from '../lib/mixes';
 import { glitchPre } from '../glitches/select';
 
-export const getStaticPaths = (() =>
-  loadTracks().map((track) => ({ params: { slug: track.slug }, props: { track } }))) satisfies GetStaticPaths;
+// Track pages and Mix pages share the root: /044/, /after-the-trembita/. loadMixes() refuses a Mix slug that is a
+// Track's, so no two pages can claim one path.
+export const getStaticPaths = (() => [
+  ...loadTracks().map((track) => ({ params: { slug: track.slug }, props: { track } })),
+  ...loadMixes().map((mix) => ({ params: { slug: mix.slug }, props: { mix } })),
+]) satisfies GetStaticPaths;
 
-interface Props {
-  track: Track;
-}
+type Props = { track: Track; mix?: undefined } | { mix: Mix; track?: undefined };
 
 // A Glitch is one folder, src/glitches/<slug>/, with index.ts and Pre.astro. A Track that names a Glitch whose folder
 // does not exist yet gets a page with no Glitch. The test-only _demo Glitch has its own page (see astro.config.mjs).
@@ -19,10 +23,16 @@ const pres = import.meta.glob<{ default: (props: Record<string, unknown>) => unk
   { eager: true },
 );
 
-const { track } = Astro.props;
-const Pre = glitchPre(track, modules, pres);
+const { track, mix } = Astro.props;
+const Pre = track ? glitchPre(track, modules, pres) : undefined;
 ---
 
-<TrackPage track={track} glitch={Pre !== undefined}>
-  {Pre && <Pre slot="pre" />}
-</TrackPage>
+{
+  track ? (
+    <TrackPage track={track} glitch={Pre !== undefined}>
+      {Pre && <Pre slot="pre" />}
+    </TrackPage>
+  ) : (
+    mix && <MixPage mix={mix} />
+  )
+}

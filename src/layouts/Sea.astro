@@ -24,9 +24,11 @@ interface Props {
   track?: { slug: string; bpm: number };
   /** On a Track page with a Glitch: written onto <html> as data-glitch-live, and the pre-paint check is inlined. */
   glitch?: { live: boolean };
+  /** Written onto <html> as data-page, so a page's geometry can outrank the :root geometry of a page that shares its route. */
+  page?: string;
 }
 
-const { title, description, image, imageAlt, path, type = 'website', noindex = false, track, glitch } = Astro.props;
+const { title, description, image, imageAlt, path, type = 'website', noindex = false, track, glitch, page } = Astro.props;
 const shareTitle = title === site.name ? site.name : `${title} · ${site.name}`;
 const canonical = new URL(path, Astro.site).href;
 const imageUrl = new URL(image, Astro.site).href;
@@ -51,7 +53,7 @@ const sourceTagScript = `(function () {
 })();`;
 ---
 
-<html lang="en" data-track={track?.slug} data-bpm={track?.bpm} data-glitch-live={glitch ? String(glitch.live) : undefined}>
+<html lang="en" data-page={page} data-track={track?.slug} data-bpm={track?.bpm} data-glitch-live={glitch ? String(glitch.live) : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

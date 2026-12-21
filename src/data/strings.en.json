@@ -12,5 +12,16 @@
   "trackDescription": "{title} by cybervoda",
   "replayCover": "replay the cover",
   "shareImageAlt": "cover of {title} by cybervoda",
-  "avatarAlt": "cybervoda in the ripple mask and headphones"
+  "avatarAlt": "cybervoda in the ripple mask and headphones",
+  "shelf": "catalog",
+  "shelf.tracks": "tracks",
+  "shelf.separator": "·",
+  "shelf.mixes": "mixes",
+  "mixes": "mixes",
+  "mixesDescription": "mixes by cybervoda",
+  "mixMeta": "{minutes} min · {count} tracks",
+  "mixDescription": "{title}, a {minutes} min mix by cybervoda",
+  "mixShareImageAlt": "{title}, a mix by cybervoda",
+  "mixYoutube": "YouTube",
+  "tracklist": "tracklist"
 }

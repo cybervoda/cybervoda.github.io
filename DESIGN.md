@@ -59,6 +59,28 @@ typography:
     fontSize: "clamp(20px, 6.2vw, 24px)"
     fontWeight: 700
     lineHeight: 1
+  mix-title:
+    fontFamily: "Jost, Futura, Avenir Next, system-ui, sans-serif"
+    fontSize: "clamp(26px, 7.6vw, 32px)"
+    fontWeight: 700
+    lineHeight: 1.12
+    letterSpacing: "0.2em"
+  shelf:
+    fontFamily: "Jost, Futura, Avenir Next, system-ui, sans-serif"
+    fontSize: "22px"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "0.08em"
+  liner-note:
+    fontFamily: "Jost, Futura, Avenir Next, system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 500
+    lineHeight: 1.3
+    letterSpacing: "0.04em"
+  liner-time:
+    fontFamily: "Jost, Futura, Avenir Next, system-ui, sans-serif"
+    fontSize: "13px"
+    fontWeight: 500
   video-link:
     fontFamily: "Jost, Futura, Avenir Next, system-ui, sans-serif"
     fontSize: "18px"
@@ -173,9 +195,10 @@ All colours live in `src/styles/theme.css`; swapping that file re-themes the sit
 3. **Platform names** (700, line-height 1): 1st clamp(30px, 9.8vw, 38px) `--text`; 2nd clamp(27px, 8.8vw, 34px) `--text-2`; 3rd clamp(25px, 8vw, 31px) `--text-3`; names behind "more" and "more" itself clamp(22px, 7vw, 26px) `--text-3`.
 4. **Cover caption** (700, clamp(20px, 6.2vw, 24px), `--text`): the Track title under each home cover.
 5. **Video link** (500, 18px, tracking 0.06em, `--text-dim`).
-6. **404 message** (500, clamp(18px, 5.4vw, 22px), line-height 1.3, tracking 0.16em, glow).
-7. **Label** (500, 14px, tracking 0.2em, `--text-dim`): the socials line; 15px in `--silver` in the home sky and for the 404 link home.
-8. **Brand** (500, 14px, tracking 0.34em, `--silver`): the artist name top left on a Track page.
+6. **Mix title** (700, clamp(26px, 7.6vw, 32px), line-height 1.12, tracking 0.2em): above a Mix's picture; up to two balanced lines, since Mix titles are phrases. **Shelf** words (700, 22px, tracking 0.08em): "tracks · mixes". **Liner notes** (500, 15px, `--text-2`) with their times (13px, tabular, `--text-dim`): a Mix's tracklist.
+7. **404 message** (500, clamp(18px, 5.4vw, 22px), line-height 1.3, tracking 0.16em, glow).
+8. **Label** (500, 14px, tracking 0.2em, `--text-dim`): the socials line; 15px in `--silver` in the home sky and for the 404 link home.
+9. **Brand** (500, 14px, tracking 0.34em, `--silver`): the artist name top left on a Track page.
 
 ### Named Rules
 
@@ -222,7 +245,10 @@ Every cover is mirrored in the water directly below it, 6px under the cover, at 
 4. **Track cover.** Square cover with glow, an empty waterline point at its bottom centre (the rings' origin) and its reflection. On a Track page with a Glitch it also holds the opening-state slot (`data-glitch-pre`) and an invisible full-cover replay button.
 5. **Socials.** A line of three lowercase text links (youtube, instagram, tiktok) split by a dim "·" that sits outside the tap areas and is hidden from assistive technology. Each link at least 44px tall.
 6. **Brand link.** The artist name top left on a Track page, silver, linking home; padded to a large tap area within the safe area.
-7. **Sea layout** (`src/layouts/Sea.astro`). Every page renders inside it: sky band, sea, Glitch layer, content. It writes `data-track`, `data-bpm` and `data-glitch-live` onto `<html>` on Track pages.
+7. **Shelf.** "tracks · mixes" on the home, straddling the waterline (margin-top -38px) so it costs the covers almost no height. Two real links (`/`, `/mixes/`), 48px tall, `--text-dim`; the shelf shown carries `aria-current` and looks like a hovered platform name (`--text-bright`, 2px `--glow` underline). Shown only once there is a Mix.
+8. **Mix cover** (`MixCover.astro`). The 16:9 picture with cover glow, waterline point and reflection, sized by `--cover` (width) and `--cover-h`. On `/mixes/` it is the column's width with reflection 0.42, then the title and "30 min · 8 tracks"; rings at half the Mix's tempo, so drum and bass never flickers.
+9. **Mix page** (`MixPage.astro`, at `/<slug>/` beside the Track pages). The picture runs edge to edge up to 760px (`--cover: min(100vw, 760px)`), its bottom edge the waterline, reflection 0.36. The head is 156px so a two-line title stays clear of the brand link. Then one large "YouTube" (platform-1 size, play mark) over the reflection's end, and the tracklist as liner notes in two columns read downwards, every chapter a link to YouTube at its minute. No player on the page. Its geometry is scoped to `html[data-page='mix']`, because Track pages share the route and their `:root` geometry ships with it.
+10. **Sea layout** (`src/layouts/Sea.astro`). Every page renders inside it: sky band, sea, Glitch layer, content. It writes `data-track`, `data-bpm` and `data-glitch-live` onto `<html>` on Track pages.
 
 All words come from `src/data/strings.en.json` or a Track's data, never from a component or a Glitch.
 
@@ -232,7 +258,7 @@ Four rings per cover, one beat apart, each living four beats, so one is born on 
 
 ### The Glitch contract
 
-A Glitch is one folder, `src/glitches/<slug>/`, named by its Track's slug:
+A Glitch is one folder in `src/glitches/`, named by its Track's slug (for example `src/glitches/044/`):
 
 1. `index.ts` exports `record` (re-exported from the Track file's `glitch` field: name, fact, mechanism, material, trace, date), `play(ctx)` and `trace(ctx)`.
 2. `Pre.astro` renders the opening state shown inside the cover box before the play. If the reflection would mirror what the Glitch reveals, `Pre.astro` hides it with a `.reflection::after` patch during `data-glitch='pre'` and `'playing'`, and hides its own trace (`[data-trace='<slug>']`) in those states.

@@ -21,7 +21,8 @@ This repo is public. No file, image or commit message may hold personal data:
 1. **Track**: one released song. Its data lives in `src/data/tracks/<slug>.json`.
 2. **Track page**: the page for one Track, at `/<slug>/`.
 3. **Glitch**: the one visual event unique to a Track that plays on its Track page.
-4. The artist name is always lowercase: `cybervoda`. The site language is English.
+4. **Mix**: one long DJ mix on YouTube. Its data lives in `src/data/mixes/<slug>.json`; its page is at `/<slug>/`, and all Mixes are listed at `/mixes/`.
+5. The artist name is always lowercase: `cybervoda`. The site language is English.
 
 ## Adding a Track
 

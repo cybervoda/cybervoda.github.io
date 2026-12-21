@@ -33,6 +33,20 @@ One data file and one cover image:
 
 Run `npm test`: a bad Track file fails with its file name.
 
+## Add a Mix
+
+A Mix is a long DJ mix that lives on YouTube. It is listed at `/mixes/` (the home's "tracks · mixes" words switch between `/` and `/mixes/`) and gets its own page at `/<slug>/`. One data file and one picture:
+
+1. `src/data/mixes/<slug>.json`:
+   1. `slug`: same as the file name; it must not be a Track's slug or `mixes`.
+   2. `title`, `released` (`YYYY-MM-DD`), `bpm` (the rings pulse at half of it), `minutes`.
+   3. `youtubeId`: the 11-character id of the public video.
+   4. `cover`: `/mixes/<slug>.jpg`.
+   5. `chapters`: `[{ "at": "mm:ss", "title": "..." }]`, from `00:00`, in order. Each chapter links to YouTube at its minute.
+2. `public/mixes/<slug>.jpg`, 1280 x 720 px, with no personal metadata and no text burned in (not the YouTube thumbnail).
+
+Run `npm test`: a bad Mix file fails with its file name.
+
 ## Add a Glitch
 
 A Glitch is the one visual event unique to a Track that plays on its Track page.

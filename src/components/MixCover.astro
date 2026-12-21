@@ -1,0 +1,79 @@
+---
+interface Props {
+  /** The 16:9 picture, a site path such as /mixes/<slug>.jpg. */
+  src: string;
+  /** Tempo of the rings from this picture's waterline (half the mix's tempo). */
+  bpm: number;
+  /** The page's main image: fetched with high priority. */
+  priority?: boolean;
+}
+
+const { src, bpm, priority = false } = Astro.props;
+---
+
+<div class="stage">
+  <div class="cover" data-cover>
+    <img src={src} width="1280" height="720" alt="" fetchpriority={priority ? 'high' : undefined} />
+  </div>
+  <span class="waterline" data-waterline data-bpm={bpm}></span>
+  <div class="reflection" aria-hidden="true">
+    <img src={src} width="1280" height="720" alt="" />
+  </div>
+</div>
+
+<style>
+  /* Size comes from the page: --cover is the picture's width, --cover-h its height (16:9). */
+  .stage {
+    position: relative;
+    width: var(--cover);
+    height: var(--cover-h);
+    margin-inline: auto;
+  }
+
+  .cover {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--water-deep);
+    box-shadow: 0 6px 46px var(--glow);
+  }
+
+  .cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Ring origin: the middle of the picture's bottom edge. */
+  .waterline {
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 0;
+    height: 0;
+  }
+
+  /* The picture mirrored in the water (a page may set --reflection), faded with depth and broken into scanlines. */
+  .reflection {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 6px);
+    width: 100%;
+    height: calc(var(--cover-h) * var(--reflection, 0.5));
+    overflow: hidden;
+    opacity: 0.42;
+    -webkit-mask-image: repeating-linear-gradient(#000 0 3px, rgba(0, 0, 0, 0.5) 3px 5px), linear-gradient(#000, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: repeating-linear-gradient(#000 0 3px, rgba(0, 0, 0, 0.5) 3px 5px), linear-gradient(#000, transparent);
+    mask-composite: intersect;
+  }
+
+  .reflection img {
+    display: block;
+    width: var(--cover);
+    height: var(--cover-h);
+    object-fit: cover;
+    transform: scaleY(-1);
+  }
+</style>

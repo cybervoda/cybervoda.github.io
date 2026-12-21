@@ -7,6 +7,7 @@ import { gzipSync } from 'node:zlib';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { imageSize } from '../../src/lib/image-size';
 import { loadTracks } from '../../src/lib/tracks';
+import { loadMixes } from '../../src/lib/mixes';
 
 // Every check that needs a real `astro build` lives here, so the suite builds the site only twice: once as it is
 // published (no PLAYWRIGHT) and once as the e2e suite builds it (PLAYWRIGHT=1). Each goes to its own folder, so
@@ -67,7 +68,7 @@ beforeAll(() => {
 
 describe('production build', () => {
   test('has exactly the public pages', () => {
-    expect(pagesIn(prod)).toEqual(['/', '/044/', '/404.html', '/sendcast/']);
+    expect(pagesIn(prod)).toEqual(['/', '/044/', '/404.html', '/after-the-trembita/', '/mixes/', '/sendcast/']);
   });
 
   test('ships no test Glitch and no sketches', () => {
@@ -104,6 +105,15 @@ describe('production build', () => {
       const html = read(prod, `${track.slug}/index.html`);
       const image = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
       expect(image, track.slug).toBe(`${SITE}${track.cover}`);
+      expect(existsSync(join(prod, new URL(image!).pathname)), image).toBe(true);
+    }
+  });
+
+  test('every Mix page shares its picture as an absolute og:image that is in the build', () => {
+    for (const mix of loadMixes()) {
+      const html = read(prod, `${mix.slug}/index.html`);
+      const image = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
+      expect(image, mix.slug).toBe(`${SITE}${mix.cover}`);
       expect(existsSync(join(prod, new URL(image!).pathname)), image).toBe(true);
     }
   });
