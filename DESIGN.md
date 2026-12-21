@@ -81,6 +81,7 @@ typography:
     fontFamily: "Jost, Futura, Avenir Next, system-ui, sans-serif"
     fontSize: "13px"
     fontWeight: 500
+    lineHeight: 1.3
   video-link:
     fontFamily: "Jost, Futura, Avenir Next, system-ui, sans-serif"
     fontSize: "18px"
@@ -222,7 +223,7 @@ Depth is light on water, not shadow on paper. There are no drop shadows that lif
 
 ### Shadow Vocabulary
 
-1. **Cover glow** (`box-shadow: 0 6px 46px var(--glow)`): every cover, on both pages.
+1. **Cover glow** (`box-shadow: 0 6px 46px var(--glow)`): every cover, on both pages. A Mix page's edge-to-edge picture takes a wider one, `0 8px 60px var(--glow)`, in proportion to its size.
 2. **Name glow** (`text-shadow: 0 0 22px var(--glow)`): the home artist name and the 404 message.
 3. **Water halo** (`text-shadow: 0 1px 18px var(--water-deep)`): platform names and the video link, a dark halo that keeps them legible over rings and reflection.
 4. **Ring glow** (`box-shadow: 0 0 12px var(--ring-glow), inset 0 0 10px var(--ring-glow-inner)`): beat rings only.
@@ -246,7 +247,7 @@ Every cover is mirrored in the water directly below it, 6px under the cover, at 
 5. **Socials.** A line of three lowercase text links (youtube, instagram, tiktok) split by a dim "·" that sits outside the tap areas and is hidden from assistive technology. Each link at least 44px tall.
 6. **Brand link.** The artist name top left on a Track page, silver, linking home; padded to a large tap area within the safe area.
 7. **Shelf.** "tracks · mixes" on the home, straddling the waterline (margin-top -38px) so it costs the covers almost no height. Two real links (`/`, `/mixes/`), 48px tall, `--text-dim`; the shelf shown carries `aria-current` and looks like a hovered platform name (`--text-bright`, 2px `--glow` underline). Shown only once there is a Mix.
-8. **Mix cover** (`MixCover.astro`). The 16:9 picture with cover glow, waterline point and reflection, sized by `--cover` (width) and `--cover-h`. On `/mixes/` it is the column's width with reflection 0.42, then the title and "30 min · 8 tracks"; rings at half the Mix's tempo, so drum and bass never flickers.
+8. **Mix cover** (`MixCover.astro`). The 16:9 picture with cover glow, waterline point and reflection, sized by `--cover` (width) and `--cover-h`. On `/mixes/` it is the column's width with reflection 0.42, then the title in the cover-caption style (line-height 1.1 there, as a Mix title may wrap) and "30 min · 8 tracks" in the label style; rings at half the Mix's tempo, so drum and bass never flickers.
 9. **Mix page** (`MixPage.astro`, at `/<slug>/` beside the Track pages). The picture runs edge to edge up to 760px (`--cover: min(100vw, 760px)`), its bottom edge the waterline, reflection 0.36. The head is 156px so a two-line title stays clear of the brand link. Then one large "YouTube" (platform-1 size, play mark) over the reflection's end, and the tracklist as liner notes in two columns read downwards, every chapter a link to YouTube at its minute. No player on the page. Its geometry is scoped to `html[data-page='mix']`, because Track pages share the route and their `:root` geometry ships with it.
 10. **Sea layout** (`src/layouts/Sea.astro`). Every page renders inside it: sky band, sea, Glitch layer, content. It writes `data-track`, `data-bpm` and `data-glitch-live` onto `<html>` on Track pages.
 
