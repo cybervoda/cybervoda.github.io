@@ -89,35 +89,45 @@ test('no video link while the video is not public', async ({ page }) => {
   await expect(page.locator('[data-video-open]')).toHaveCount(0);
 });
 
-// The player is tried on fixture markup matching what VideoLink renders.
-// The page already carries VideoLink's scoped CSS; the fixture takes its scope attribute so the real styles apply.
-test('the watch link opens the player below itself, moves nothing above, and fires cv:video', async ({ page }) => {
-  await page.goto('/044/');
-  await page.evaluate(() => {
-    (window as any).cvVideo = 0;
-    document.addEventListener('cv:video', () => (window as any).cvVideo++);
-    const css = [...document.querySelectorAll('style')].map((s) => s.textContent).join('');
-    const cid = css.match(/\.video\[(data-astro-cid-[a-z0-9]+)\]/)![1];
-    document.querySelector('.foot')!.insertAdjacentHTML('beforebegin',
-      `<div class="video" ${cid} data-video data-youtube-id="abc123XYZ_-">` +
-      `<a class="open" ${cid} data-video-open href="https://www.youtube.com/watch?v=abc123XYZ_-">watch the video</a>` +
-      `<div class="frame" ${cid} data-video-frame hidden></div></div>`);
+test.describe('a Track with a public video', () => {
+  // The player itself is YouTube's; the tests need only the frame.
+  test.beforeEach(({ context }) => context.route(/youtube(-nocookie)?\.com/, (route) => route.fulfill({ contentType: 'text/html', body: 'player' })));
+
+  test('the player is open from the start, 16:9, below its link, without autoplay', async ({ page }) => {
+    await page.goto('/sendcast/?glitch=off');
+    const frame = page.locator('[data-video-frame]');
+    await expect(frame).toBeVisible();
+    await expect(frame.locator('iframe')).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/DhIjSrGOXSs');
+    const link = (await page.locator('[data-video-open]').boundingBox())!;
+    const box = (await frame.boundingBox())!;
+    expect(link.height).toBeGreaterThanOrEqual(48);
+    expect(box.y).toBeGreaterThanOrEqual(link.y + link.height);
+    expect(Math.abs(box.width / box.height - 16 / 9)).toBeLessThan(0.02);
   });
-  const watched = ['[data-cover-img]', 'a[data-platform="spotify"]', 'a[data-platform="deezer"]', '[data-more]', '[data-video-open]'];
-  const boxes = async () => Promise.all(watched.map((s) => page.locator(s).first().boundingBox()));
-  await page.locator('[data-video-open]').scrollIntoViewIfNeeded();
-  const before = await boxes();
-  expect(before[4]!.height).toBeGreaterThanOrEqual(48);
-  await page.locator('[data-video-open]').click();
-  const frame = page.locator('[data-video-frame]');
-  await expect(frame).toBeVisible();
-  await expect(frame.locator('iframe')).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/abc123XYZ_-?autoplay=1');
-  expect(await boxes()).toEqual(before);
-  const link = (await page.locator('[data-video-open]').boundingBox())!;
-  const box = (await frame.boundingBox())!;
-  expect(box.y).toBeGreaterThanOrEqual(link.y + link.height);
-  expect(Math.abs(box.width / box.height - 16 / 9)).toBeLessThan(0.02);
-  await page.locator('[data-video-open]').click();
-  await expect(frame.locator('iframe')).toHaveCount(1);
-  expect(await page.evaluate(() => (window as any).cvVideo)).toBe(1);
+
+  test('the video stands close below more, and opening more moves only what is below it', async ({ page }) => {
+    await page.goto('/sendcast/?glitch=off');
+    const y = async (s: string) => (await page.locator(s).first().boundingBox())!;
+    const more = await y('[data-more]');
+    const link = await y('[data-video-open]');
+    expect(link.y - (more.y + more.height)).toBeLessThanOrEqual(13);
+    const above = await y('a[data-platform="appleMusic"]');
+    await page.locator('[data-more]').click();
+    await expect(page.locator('a[data-platform="pandora"]')).toBeVisible();
+    expect(await y('a[data-platform="appleMusic"]')).toEqual(above);
+    const last = await y('a[data-platform="pandora"]');
+    expect((await y('[data-video-open]')).y).toBeGreaterThanOrEqual(last.y + last.height);
+  });
+
+  test('a tap on the link goes to YouTube and fires cv:video', async ({ page }) => {
+    await page.goto('/sendcast/?glitch=off');
+    await page.evaluate(() => {
+      (window as any).cvVideo = 0;
+      document.addEventListener('cv:video', () => (window as any).cvVideo++);
+      document.addEventListener('click', (e) => e.preventDefault());
+    });
+    await page.locator('[data-video-open]').click();
+    await expect(page.locator('[data-video-open]')).toHaveAttribute('href', 'https://www.youtube.com/watch?v=DhIjSrGOXSs');
+    expect(await page.evaluate(() => (window as any).cvVideo)).toBe(1);
+  });
 });

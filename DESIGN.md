@@ -215,7 +215,7 @@ All colours live in `src/styles/theme.css`; swapping that file re-themes the sit
 4. **Platform names:** each line is the full column width and at least 48px tall, with `padding-block: clamp(5px, calc(7.5svh - 40px), 30px)`; names behind "more" drop to a bare 48px step. The list starts `clamp(8px, calc(4svh - 10px), 28px)` below the cover, so the first names sit over the faded reflection. The socials line is pushed to the page foot (`margin-top: auto`) with the safe-area inset added below.
 5. **Home covers:** a two-column grid where each Track spans two rows of `--step` (`calc(var(--cover) * 0.8 + 18px)`) and alternates left and right, so any number of Tracks stagger without colliding; newest first. `--cover: max(110px, min(150px, 40vw, calc(100svh - 484px)))`, reflection 0.53 of the cover.
 6. **Layers:** sky and sea at z 0, the Glitch layer at z 1 (fixed, no pointer events), content at z 2. Rings sit at z -1 inside the content layer, and the content layer clips sideways overflow so the page never scrolls horizontally.
-7. Nothing reserved moves: names behind "more" hold their space from the start; the video frame opens below its link.
+7. Nothing moves by itself: the video frame has a fixed 16:9 space from the start, and names behind "more" hold theirs. Exception: with a video on the page the closed names take no space, so the video stands close below "more" and moves down when it is opened.
 
 ## Elevation & Depth
 
@@ -242,7 +242,7 @@ Every cover is mirrored in the water directly below it, 6px under the cover, at 
 
 1. **Platform name.** A full-width text link, centred, no box. Underline transparent at rest; on hover and focus the colour goes to `--text-bright` and a 2px underline in `--glow` appears (offset 0.2em), 160ms ease-out. Focus also gets the global 2px `--accent` outline, offset 4px. The first three the Track has appear in the order Spotify, YouTube Music, Apple Music, Deezer, Tidal, Amazon Music, Pandora.
 2. **More.** The fourth line: the word "more" with a plus, plain text in the `--text-3` step. Before first paint a head script hides the extra names (keeping their space) and shows "more"; a tap reveals them in place and "more" goes. It never closes. Without JavaScript the names simply show.
-3. **Video link.** "watch the video" with a play mark, dim text, same hover as the names. Shown only when the Track's video is public; a tap opens the YouTube player in a 16:9 frame below the link.
+3. **Video link.** "watch the video" with a play mark, dim text, same hover as the names. Shown only when the Track's video is public; the YouTube player is open below it from the start in a 16:9 frame, without autoplay; the line itself links to YouTube.
 4. **Track cover.** Square cover with glow, an empty waterline point at its bottom centre (the rings' origin) and its reflection. On a Track page with a Glitch it also holds the opening-state slot (`data-glitch-pre`) and an invisible full-cover replay button.
 5. **Socials.** A line of three lowercase text links (youtube, instagram, tiktok) split by a dim "·" that sits outside the tap areas and is hidden from assistive technology. Each link at least 44px tall.
 6. **Brand link.** The artist name top left on a Track page, silver, linking home; padded to a large tap area within the safe area.

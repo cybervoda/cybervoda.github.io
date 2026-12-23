@@ -33,7 +33,7 @@ Each Track page carries a Glitch: one visual event unique to that Track, drawn f
 
 1. Only released Tracks get a Track page. URLs are short root-level slugs: `/044/`, `/sendcast/`.
 2. Listening links: the first three platforms the Track has, in the order Spotify, YouTube Music, Apple Music, Deezer, Tidal, Amazon Music, Pandora, shown as large plain names, with no button shapes. The rest sit behind a visible "more" that opens in place.
-3. The music video sits in its own frame with a play button and loads the YouTube player on tap. It is shown only when the video is public.
+3. The music video sits in its own frame and the YouTube player is open from the start, without autoplay (decided by the artist on 2026-12-23). It is shown only when the video is public.
 4. The Glitch plays on the first visit to a Track page, lasts one bar of the Track (never more than 2.5 s), has no sound, and never moves, covers or delays the listening links. Afterwards one small still trace remains; a tap on the cover replays it. It is skipped when reduced motion is set. A Track page may launch without a Glitch.
 5. Chosen Glitches: 044 "the kick next door", sendcast "draw distance". Both were derived from the covers that existed on 2026-12-18 and are reviewed again if a cover changes.
 6. No self-hosted audio in the first version.

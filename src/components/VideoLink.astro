@@ -18,7 +18,15 @@ const id = video?.public ? video.youtubeId : undefined;
         </svg>
         {t('watchVideo')}
       </a>
-      <div class="frame" data-video-frame hidden />
+      <div class="frame" data-video-frame>
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}`}
+          title={t('watchVideo')}
+          loading="lazy"
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowfullscreen
+        />
+      </div>
     </div>
   )
 }
@@ -28,12 +36,12 @@ const id = video?.public ? video.youtubeId : undefined;
 </script>
 
 <style>
-  /* The 16:9 frame takes space only once opened, directly below the link: nothing above it moves. */
+  /* The 16:9 player is open from the start, directly below the link; its space is fixed, so nothing moves as it loads. */
   .video {
     position: relative;
     z-index: 1;
     width: 100%;
-    margin-top: 20px;
+    margin-top: 12px;
   }
 
   .frame {
@@ -41,10 +49,6 @@ const id = video?.public ? video.youtubeId : undefined;
     width: 100%;
     aspect-ratio: 16 / 9;
     margin-top: 8px;
-  }
-
-  .frame[hidden] {
-    display: none;
   }
 
   .open {
@@ -79,7 +83,7 @@ const id = video?.public ? video.youtubeId : undefined;
     fill: currentColor;
   }
 
-  .video :global(iframe) {
+  iframe {
     position: absolute;
     inset: 0;
     width: 100%;

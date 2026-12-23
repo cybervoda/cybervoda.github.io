@@ -39,7 +39,7 @@ const description = t('trackDescription').replace('{title}', track.title);
     <TrackCover src={track.cover} glitch={glitch} priority>
       <slot name="pre" slot="pre" />
     </TrackCover>
-    <PlatformList main={main} more={more} />
+    <PlatformList main={main} more={more} close={track.video?.public === true} />
     <VideoLink video={track.video} />
     <footer class="foot">
       <Socials />

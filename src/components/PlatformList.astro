@@ -5,9 +5,11 @@ import { t } from '../lib/strings';
 interface Props {
   main: PlatformLink[];
   more: PlatformLink[];
+  /** A video follows: the closed "more" keeps no space for its names, so the video stands close below it. */
+  close?: boolean;
 }
 
-const { main, more } = Astro.props;
+const { main, more, close = false } = Astro.props;
 ---
 
 <div class="platforms">
@@ -24,7 +26,7 @@ const { main, more } = Astro.props;
   </ul>
   {
     more.length > 0 && (
-      <div class="more-area" data-more-area>
+      <div class:list={['more-area', { close }]} data-more-area>
         <ul id="platforms-more" data-platforms-more>
           {more.map((p) => (
             <li>
@@ -148,6 +150,15 @@ const { main, more } = Astro.props;
 
   :global(html.js) .more-area:not(.open) .more:not([hidden]) {
     display: flex;
+  }
+
+  /* With a video below, the hidden names take no space: "more" is an ordinary line, and opening it moves the video down. */
+  :global(html.js) .more-area.close:not(.open) [data-platforms-more] {
+    display: none;
+  }
+
+  .more-area.close .more {
+    position: static;
   }
 
   .plus {
