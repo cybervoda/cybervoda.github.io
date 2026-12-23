@@ -94,7 +94,7 @@ test.describe('a Track with a public video', () => {
     await page.goto('/sendcast/?glitch=off');
     const frame = page.locator('[data-video-frame]');
     await expect(frame).toBeVisible();
-    await expect(frame.locator('iframe')).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/DhIjSrGOXSs');
+    await expect(frame.locator('iframe')).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/xkcyboxXYU0');
     const link = (await page.locator('[data-video-open]').boundingBox())!;
     const box = (await frame.boundingBox())!;
     expect(link.height).toBeGreaterThanOrEqual(48);
@@ -124,7 +124,7 @@ test.describe('a Track with a public video', () => {
       document.addEventListener('click', (e) => e.preventDefault());
     });
     await page.locator('[data-video-open]').click();
-    await expect(page.locator('[data-video-open]')).toHaveAttribute('href', 'https://www.youtube.com/watch?v=DhIjSrGOXSs');
+    await expect(page.locator('[data-video-open]')).toHaveAttribute('href', 'https://www.youtube.com/watch?v=xkcyboxXYU0');
     expect(await page.evaluate(() => (window as any).cvVideo)).toBe(1);
   });
 });

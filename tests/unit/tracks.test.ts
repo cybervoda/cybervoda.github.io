@@ -29,5 +29,5 @@ test('a Track with a video is still checked', () => {
 // An unlisted music video's id stays out of this public repo until the video is public. These are.
 test('only videos that are public on YouTube are in the repo', () => {
   const videos = Object.fromEntries(loadTracks().filter((t) => t.video).map((t) => [t.slug, t.video!.youtubeId]));
-  expect(videos).toEqual({ '044': '7m8yTT5pbaI', sendcast: 'DhIjSrGOXSs' });
+  expect(videos).toEqual({ '044': '7m8yTT5pbaI', sendcast: 'xkcyboxXYU0' });
 });
