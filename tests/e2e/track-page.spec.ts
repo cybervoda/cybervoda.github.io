@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test('title, cover and three main platforms in order', async ({ page }) => {
   await page.goto('/044/');
@@ -53,8 +53,8 @@ test('no mask or avatar image', async ({ page }) => {
 test.describe('at 390 x 844', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('the socials are inside the first screen with more closed', async ({ page }) => {
-    await page.goto('/044/');
+  test('without a video, the socials are inside the first screen with more closed', async ({ page }) => {
+    await page.goto('/_demo/?glitch=off');
     await expect(page.locator('[data-more]')).toBeVisible();
     const socials = (await page.locator('.foot .socials').boundingBox())!;
     expect(socials.y).toBeGreaterThanOrEqual(0);

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './fixtures';
 
 // A stand-in for GoatCounter. Each call is kept in sessionStorage under __c, so it survives leaving the page
 // for a platform and coming back. It appends and never clears, because the init script runs again on goBack.

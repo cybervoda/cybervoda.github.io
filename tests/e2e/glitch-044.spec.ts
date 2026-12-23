@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './fixtures';
 
 // Limits for the frozen frame vs the released cover, inside the coffee disc (see coffeeDiff). Measured on the three
 // projects: rings right, mean 1.1-2.6 and 0.00-0.05% of pixels over 64; no rings, mean 7.1-7.3 and 3.6-4.3%.

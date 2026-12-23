@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './fixtures';
 
 // Nothing here can open a real app. Playwright's Chromium reports the app link as a failed request and stays on
 // the page; WebKit ignores it and stays. Either way the page is still visible, which is exactly "the app did not

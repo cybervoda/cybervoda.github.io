@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './fixtures';
 
 // Limits for the last beat vs the released cover, inside the box around the S (see sDiff). Measured on the three
 // projects: S right, mean 1.5-3.3 and 0.00-0.75% of pixels over 64 (square edges a pixel apart from the scaled JPEG);

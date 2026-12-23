@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './fixtures';
 
 // These run against the fixture Track page /_demo/, which uses the test-only _demo Glitch (one bar at 120 BPM, 2 s).
 // It exists only in dev and in builds made with PLAYWRIGHT=1.

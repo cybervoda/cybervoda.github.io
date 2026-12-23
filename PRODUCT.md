@@ -56,7 +56,7 @@ Each Track page carries a Glitch: one visual event unique to that Track, drawn f
 ## Evidence on Hand
 
 1. Two released Tracks with live platform links: 044 and sendcast.
-2. Two music videos on YouTube: sendcast is public, 044 is not yet.
+2. Two music videos on YouTube: 044 and sendcast, both public.
 3. Mask renders, PS2 sea banners and the current covers, in the music project's brand and track folders.
 4. No press, no numbers, no testimonials: none may be invented.
 

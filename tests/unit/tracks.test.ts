@@ -26,10 +26,8 @@ test('a Track with a video is still checked', () => {
   const bad = { ...getTrack('044')!, video: { youtubeId: '', public: true } };
   expect(() => validateTrack('../data/tracks/044.json', bad)).toThrow(/video/);
 });
-// An unlisted music video's id stays out of this public repo until the video is public. Only sendcast's is.
-test('only sendcast holds a video; the unlisted ones stay out', () => {
-  for (const track of loadTracks()) {
-    if (track.slug === 'sendcast') expect(track.video).toEqual({ youtubeId: 'DhIjSrGOXSs', public: true });
-    else expect(track.video, track.slug).toBeUndefined();
-  }
+// An unlisted music video's id stays out of this public repo until the video is public. These are.
+test('only videos that are public on YouTube are in the repo', () => {
+  const videos = Object.fromEntries(loadTracks().filter((t) => t.video).map((t) => [t.slug, t.video!.youtubeId]));
+  expect(videos).toEqual({ '044': '7m8yTT5pbaI', sendcast: 'DhIjSrGOXSs' });
 });

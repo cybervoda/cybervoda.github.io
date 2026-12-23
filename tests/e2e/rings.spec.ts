@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './fixtures';
 
 test('home: each cover pulses at its own tempo', async ({ page }) => {
   await page.goto('/');

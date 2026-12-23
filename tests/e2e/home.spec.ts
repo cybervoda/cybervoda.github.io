@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test('name, covers newest first, each opens its Track page', async ({ page }) => {
   await page.goto('/');

@@ -12,6 +12,7 @@
     "amazonMusic": "https://music.amazon.com/albums/B0HWTXL6Z4?trackAsin=B0HWTB4JPK",
     "pandora": "https://www.pandora.com/TR:220433827"
   },
+  "video": { "youtubeId": "7m8yTT5pbaI", "public": true },
   "glitch": {
     "name": "the kick next door",
     "fact": "the cover is drawn as if a kick drum is playing in the next room",

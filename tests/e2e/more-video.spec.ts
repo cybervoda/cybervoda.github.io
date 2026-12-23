@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test('more reveals the rest in place and moves nothing above it', async ({ page }) => {
   await page.goto('/044/');
@@ -9,8 +9,8 @@ test('more reveals the rest in place and moves nothing above it', async ({ page 
   expect(await page.locator('a[data-platform="deezer"]').boundingBox()).toEqual(before);
 });
 
-test('more moves nothing below it either', async ({ page }) => {
-  await page.goto('/044/');
+test('without a video, more moves nothing below it either', async ({ page }) => {
+  await page.goto('/_demo/?glitch=off');
   const foot = page.locator('.foot');
   const before = await foot.boundingBox();
   await page.locator('[data-more]').click();
@@ -50,7 +50,7 @@ test('more works from the keyboard', async ({ page }) => {
 // Drops every bundled module script, so only the inline head script runs: this is the first frame before
 // deferred scripts, and also the case where the bundled script fails to load.
 async function withoutBundledScripts(page: import('@playwright/test').Page) {
-  await page.route('**/044/', async (route) => {
+  await page.route(/\/(044|_demo)\/(\?.*)?$/, async (route) => {
     const res = await route.fetch();
     const html = (await res.text()).replace(/<script type="module"[^>]*>[\s\S]*?<\/script>/g, '');
     await route.fulfill({ response: res, body: html });
@@ -67,7 +67,7 @@ test('the extra names are never visible in the first frame with JavaScript on', 
 
 test('more still opens if the bundled script fails to load', async ({ page }) => {
   await withoutBundledScripts(page);
-  await page.goto('/044/');
+  await page.goto('/_demo/?glitch=off');
   const before = await page.locator('.foot').boundingBox();
   await page.locator('[data-more]').click();
   await expect(page.locator('a[data-platform]:visible')).toHaveText(['Spotify', 'YouTube Music', 'Deezer', 'Tidal', 'Amazon Music', 'Pandora']);
@@ -84,15 +84,12 @@ test('with JavaScript off all six names are reachable and there is no more', asy
   await ctx.close();
 });
 
-test('no video link while the video is not public', async ({ page }) => {
-  await page.goto('/044/');
+test('no video link on a Track without a video', async ({ page }) => {
+  await page.goto('/_demo/?glitch=off');
   await expect(page.locator('[data-video-open]')).toHaveCount(0);
 });
 
 test.describe('a Track with a public video', () => {
-  // The player itself is YouTube's; the tests need only the frame.
-  test.beforeEach(({ context }) => context.route(/youtube(-nocookie)?\.com/, (route) => route.fulfill({ contentType: 'text/html', body: 'player' })));
-
   test('the player is open from the start, 16:9, below its link, without autoplay', async ({ page }) => {
     await page.goto('/sendcast/?glitch=off');
     const frame = page.locator('[data-video-frame]');
