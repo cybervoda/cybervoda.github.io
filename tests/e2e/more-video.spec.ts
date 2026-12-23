@@ -89,7 +89,7 @@ test('no video link while the video is not public', async ({ page }) => {
   await expect(page.locator('[data-video-open]')).toHaveCount(0);
 });
 
-// Both real Tracks have no public video yet, so the player is tried on fixture markup matching what VideoLink renders.
+// The player is tried on fixture markup matching what VideoLink renders.
 // The page already carries VideoLink's scoped CSS; the fixture takes its scope attribute so the real styles apply.
 test('the watch link opens the player below itself, moves nothing above, and fires cv:video', async ({ page }) => {
   await page.goto('/044/');
