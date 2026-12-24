@@ -14,11 +14,12 @@
   },
   "video": { "youtubeId": "xkcyboxXYU0", "public": true },
   "glitch": {
-    "name": "draw distance",
-    "fact": "in the video the castle loads in piece by piece",
-    "mechanism": "pop-in",
+    "name": "out of bounds",
+    "fact": "the S is the floor plan of the castle",
+    "mechanism": "flat to 3D",
     "material": "cover",
-    "trace": "the orange square sits one grid step higher than on the cover",
-    "date": "2026-12-19"
-  }
+    "trace": "the orange square flies a flag",
+    "date": "2026-12-24"
+  },
+  "glitchLive": true
 }

@@ -144,7 +144,7 @@ components:
 
 Every page is the same night sea, taken from the artist's banner: a dark sky at the top, the low-poly sea at the horizon, then drawn water that deepens to near black at the foot of the page. The artist chose it in his own words: "i like night sea everywhere... lets use it for website". The light is cool silver-blue. The only warm things on a page are the covers, which are shown as released objects resting on the water, never as the base of the look.
 
-The page exists to get a visitor to press play. The platform names are large plain words in one centred column; nothing is drawn around them and nothing passes over them. Life on the page comes from two things only: beat rings that leave each cover at its Track's tempo, and on a Track page the Glitch, one bar of visual surprise drawn from that Track's cover. PS2 character means hard pixels and scanlines, never soft glass.
+The page exists to get a visitor to press play. The platform names are large plain words in one centred column; nothing is drawn around them and nothing passes over them. Life on the page comes from two things only: beat rings that leave each cover at its Track's tempo, and on a Track page the Glitch, one short visual surprise drawn from that Track's cover. PS2 character means hard pixels and scanlines, never soft glass.
 
 Rejected by the artist: a paper-coloured site built from the covers ("i dont want to make design system all around paper because of the covers"), a different world per page, button shapes ("i dont like buttons"), the mask or any avatar, fixed rings on the water.
 
@@ -153,7 +153,7 @@ Rejected by the artist: a paper-coloured site built from the covers ("i dont wan
 1. One world on every page; a page changes only where its cover meets the water (`--waterline`).
 2. Cold ground, warm covers.
 3. Words as targets: platform names are text, ranked by size and light.
-4. Motion is tempo made visible: rings on the beat, a Glitch of one bar. No sound anywhere.
+4. Motion is tempo made visible: rings on the beat, a Glitch of a few beats. No sound anywhere.
 5. Lowercase artist name and UI words; platform names keep their own capitals.
 
 ## Colors
@@ -183,7 +183,7 @@ All colours live in `src/styles/theme.css`; swapping that file re-themes the sit
 
 **The Warm Covers Rule.** Nothing warm is drawn by the site. Warm colour on a page comes only from a cover or a Glitch drawn from that cover.
 
-**The One File Rule.** A colour that is not a custom property in `theme.css` does not exist. Glitch modules may use their cover's own colours inside the cover box, because those are the cover's, not the site's.
+**The One File Rule.** A colour that is not a custom property in `theme.css` does not exist. Glitch modules may use their cover's own colours inside the cover box, because those are the cover's, not the site's; a Glitch that leaves the box draws with its cover's colours and the light of its own scene.
 
 ## Typography
 
@@ -262,13 +262,13 @@ Four rings per cover, one beat apart, each living four beats, so one is born on 
 A Glitch is one folder in `src/glitches/`, named by its Track's slug (for example `src/glitches/044/`):
 
 1. `index.ts` exports `record` (re-exported from the Track file's `glitch` field: name, fact, mechanism, material, trace, date), `play(ctx)` and `trace(ctx)`.
-2. `Pre.astro` renders the opening state shown inside the cover box before the play. If the reflection would mirror what the Glitch reveals, `Pre.astro` hides it with a `.reflection::after` patch during `data-glitch='pre'` and `'playing'`, and hides its own trace (`[data-trace='<slug>']`) in those states.
-3. `play` lasts one bar at the Track's BPM (`ctx.beatMs` times 4) and the loader cuts it at 2.5 s (`PLAY_CAP_MS`). It draws only into `ctx.cover` and `ctx.layer`, stops when `ctx.signal` aborts, and everything it adds is removed when it ends. When the bar ends the cover is the released cover.
+2. `Pre.astro` renders the opening state shown inside the cover box before the play; it is empty when the Glitch opens on the released cover. If the reflection would mirror what the Glitch reveals, `Pre.astro` hides it with a `.reflection::after` patch during `data-glitch='pre'` and `'playing'`, and hides its own trace (`[data-trace='<slug>']`) in those states.
+3. `play` lasts about five beats at the Track's BPM (`ctx.beatMs`) and the loader cuts it at 2.5 s (`PLAY_CAP_MS`). It draws only into `ctx.cover` and `ctx.layer`, stops when `ctx.signal` aborts, and everything it adds is removed when it ends. Its first and last frames are the released cover. `lib.ts` holds the shared full-page canvas, clock and shader; while a Glitch draws the cover itself, `html.gl-live` hides the real one and deepens the halo of the names.
 4. No sound, no words. It never moves, covers, fades or delays the platform names: the layer is behind the content and takes no touches.
 5. `trace` draws one small still difference from the released cover, and must not draw twice: it runs again after each replay. A tap on the cover replays the Glitch.
 6. One shared loader (`loader.ts`, `decide.ts`, `prepaint.inline.js`) decides play, trace or off: first visit plays, return visits and reduced motion show the trace, a module not loaded 1.5 s after first paint is skipped, and every Track page dispatches `cv:glitch-done` exactly once.
 7. `glitchLive` in the Track file decides whether visitors see it. It stays absent or false until the artist approves the Glitch on his phone; preview with `?glitch=play`, disable with `?glitch=off`. A Track page may launch without a Glitch.
-8. Never the same trick twice: a new Glitch uses a mechanism the earlier ones did not. Built so far: 044 "the kick next door" (rings born on the beat in the cup) and sendcast "draw distance" (the S pops in, darkest rows first, orange square last).
+8. Never the same trick twice: a new Glitch uses a mechanism the earlier ones did not. Built so far: 044 "the next room" (the coffee is a hatch over a tiny rave that notices you) and sendcast "out of bounds" (the flat S turns out to be the floor plan of a sandcastle).
 
 ## Do's and Don'ts
 
@@ -278,7 +278,7 @@ A Glitch is one folder in `src/glitches/`, named by its Track's slug (for exampl
 2. **Do** take every colour from a `theme.css` custom property and every word from the strings file or Track data.
 3. **Do** keep each platform line at least 48px tall and the full column wide, and keep the three main names on a 360 x 600 screen by shrinking the cover first.
 4. **Do** keep motion to transform and opacity, and give reduced motion a still page: no rings, no Glitch, the trace shown.
-5. **Do** make a new Glitch from its own Track's cover and story, one bar long, and leave `glitchLive` off until the artist approves it.
+5. **Do** make a new Glitch from its own Track's cover and story, a few beats long, and leave `glitchLive` off until the artist approves it.
 
 ### Don't:
 

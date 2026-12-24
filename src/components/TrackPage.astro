@@ -68,6 +68,12 @@ const description = t('trackDescription').replace('{title}', track.title);
 </Sea>
 
 <style is:global>
+  /* While a Glitch draws the cover itself, the real one steps aside; the class is set only once its first frame is up. */
+  html.gl-live [data-cover-img] { visibility: hidden; }
+  html.gl-live [data-trace] { visibility: hidden; }
+  /* A deeper halo while something bright passes behind the words. */
+  html.gl-live :is(.title, .brand, .name) { text-shadow: 0 0 3px var(--water-night), 0 0 10px var(--water-night), 0 1px 18px var(--water-deep); }
+
   /* Track page geometry. The cover shrinks first on short screens so the three main names stay on a 600 px screen. */
   :root {
     --cover-top: 104px;

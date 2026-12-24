@@ -14,11 +14,12 @@
   },
   "video": { "youtubeId": "7m8yTT5pbaI", "public": true },
   "glitch": {
-    "name": "the kick next door",
-    "fact": "the cover is drawn as if a kick drum is playing in the next room",
-    "mechanism": "rings born on the beat",
-    "material": "cover interior",
-    "trace": "one ring's glint in the coffee is slightly brighter than on the cover",
-    "date": "2026-12-19"
-  }
+    "name": "the next room",
+    "fact": "the party you hear is under the coffee",
+    "mechanism": "a door, and being noticed",
+    "material": "the cup",
+    "trace": "a pair of eyes in the coffee",
+    "date": "2026-12-24"
+  },
+  "glitchLive": true
 }

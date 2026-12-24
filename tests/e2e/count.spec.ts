@@ -22,6 +22,11 @@ async function fulfillPlatforms(page: Page) {
   }
 }
 
+// A first visit plays the Glitch, and that play is counted. These tests are about taps, so they are return visits.
+test.beforeEach(({ page }) => page.addInitScript(() => {
+  for (const slug of ['044', 'sendcast']) localStorage.setItem(`cv:glitch:${slug}`, '1');
+}));
+
 test('a platform tap is counted with Track, platform and source', async ({ page }) => {
   await stubCounter(page);
   await fulfillPlatforms(page);

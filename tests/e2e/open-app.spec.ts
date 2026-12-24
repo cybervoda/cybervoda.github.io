@@ -146,7 +146,9 @@ test.describe('android in-app browser', () => {
 
   test('the click is counted before leaving', async ({ page }) => {
     // The stand-in for GoatCounter from count.spec.ts: calls are kept in sessionStorage, so they survive leaving.
+    // A return visit: a first one would also count its Glitch play.
     await page.addInitScript(() => {
+      for (const slug of ['044', 'sendcast']) localStorage.setItem(`cv:glitch:${slug}`, '1');
       (window as any).goatcounter = {
         count: (o: unknown) => {
           const calls = JSON.parse(sessionStorage.getItem('__c') || '[]');
