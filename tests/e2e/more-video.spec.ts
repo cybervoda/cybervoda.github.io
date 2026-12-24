@@ -102,6 +102,29 @@ test.describe('a Track with a public video', () => {
     expect(Math.abs(box.width / box.height - 16 / 9)).toBeLessThan(0.02);
   });
 
+  // Chrome's device emulation (DevTools, 2x or 3x) draws any cross-site iframe at a half or a third of its size, in the
+  // top left corner of its box. That is Chrome's bug, not the page's: these tests hold what the page decides.
+  for (const slug of ['sendcast', '044']) {
+    for (const width of [320, 390, 520, 768, 1280]) {
+      test(`the player is centred and fills its frame: ${slug} at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(`/${slug}/?glitch=off`);
+        const player = page.locator('[data-video-frame] iframe');
+        await player.scrollIntoViewIfNeeded();
+        const screen = await page.evaluate(() => document.documentElement.clientWidth);
+        const frame = (await page.locator('[data-video-frame]').boundingBox())!;
+        const box = (await player.boundingBox())!;
+        expect(Math.abs(box.x + box.width / 2 - screen / 2)).toBeLessThanOrEqual(1);
+        // The whole column: 460px at most, less its 12px padding on each side.
+        expect(Math.abs(box.width - (Math.min(screen, 460) - 24))).toBeLessThanOrEqual(1);
+        for (const side of ['x', 'y', 'width', 'height'] as const) expect(Math.abs(box[side] - frame[side])).toBeLessThanOrEqual(1);
+        // The player's own page gets all of that space too.
+        const inside = await (await player.elementHandle())!.contentFrame();
+        await expect.poll(async () => Math.abs((await inside!.evaluate(() => innerWidth)) - box.width)).toBeLessThanOrEqual(1);
+      });
+    }
+  }
+
   test('the video stands close below more, and opening more moves only what is below it', async ({ page }) => {
     await page.goto('/sendcast/?glitch=off');
     const y = async (s: string) => (await page.locator(s).first().boundingBox())!;
